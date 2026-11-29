@@ -8,6 +8,8 @@ const TITULOS = {
     "/empresas": "Diretório de Empresas",
     "/base-de-dados": "Base de Dados",
     "/perfil": "Meu Perfil",
+    "/configuracoes": "Página de Configuração",
+    "/atividades": "Todas as Atividades",
 };
 export function Header(){
 

@@ -7,6 +7,7 @@ import { DiretorioEmpresas } from "./pages/DiretorioEmpresas";
 import { BasedeDados } from "./pages/BasedeDados/BaseDeDados";
 import { Layout } from "./components/Layout";
 import { Configuracoes } from "./pages/Configuracoes/Configuracoes";
+import { Atividades } from "./pages/Atividades/Atividades";
 import './App.css'
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
               <Route path="/empresas" element={<DiretorioEmpresas />} />
               <Route path="/base-de-dados" element={<BasedeDados />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
+              <Route path="/atividades" element={<Atividades/>} />
             </Route>
           </Route>
         </Routes>

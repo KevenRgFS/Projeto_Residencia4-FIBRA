@@ -5,7 +5,7 @@ export function AtividadeRecente({ itens }) {
     <aside className="card atividade">
       <div className="atividade-topo">
         <h2>Atividade Recente</h2>
-        <Link to="/empresas" className="link-azul">Ver tudo</Link>
+        <Link to="/atividades" className="link-azul">Ver tudo</Link>
       </div>
 
       <ul className="linha-tempo">

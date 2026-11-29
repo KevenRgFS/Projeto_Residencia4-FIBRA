@@ -1,0 +1,78 @@
+.atividades-pagina {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.atividades-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.atividades-titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.atividades-filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-filtro {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: #fff;
+  color: var(--texto-forte);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-filtro.ativo {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #fff;
+}
+
+.atividades-vazio {
+  color: var(--texto-suave);
+}
+
+.atividades-erro {
+  color: #dc2626;
+}
+
+.atividades-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borda);
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.atividades-paginacao {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-paginacao {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: #fff;
+  color: var(--texto-forte);
+  cursor: pointer;
+}
+
+.btn-paginacao:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

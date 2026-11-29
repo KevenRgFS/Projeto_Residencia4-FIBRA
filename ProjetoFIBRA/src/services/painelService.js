@@ -18,6 +18,57 @@ function pontuarParticipacao(p) {
   return 55;
 }
 
+function montarAtividades({empresas, participacoes, interacoes, envios}){
+
+  const mapaEmpresas = new Map((empresas || []).map((e)=> [e.id_empresa, e]));
+
+  const eventosParticipacoes = participacoes.map((p) => {
+    const emp = mapaEmpresas.get(p.id_empresa);
+    return {
+      id: `part-${p.id_participacao}`,
+      tipo: "participacao",
+      empresa: emp?.nome_empresa || `Empresa #${p.id_empresa}`,
+      descricao: `Participação registrada (${p.status})`,
+      quando: formatarDataRelativa(p.criado_em || p.data),
+      timestamp: new Date(p.criado_em || p.data || 0).getTime(),
+    };
+  });
+
+  const eventosInteracoes = interacoes.map((i) => {
+    const emp = mapaEmpresas.get(i.id_empresa);
+    return {
+      id: `inter-${i.id_interacao}`,
+      tipo: "interacao",
+      empresa: emp?.nome_empresa || `Empresa #${i.id_empresa}`,
+      descricao: `Interação (${i.tipo}): ${i.resultado || "acompanhamento registrado"}`,
+      quando: formatarDataRelativa(i.data),
+      timestamp: new Date(i.data || 0).getTime(),
+    };
+  });
+
+  const eventosEnvios = envios.map((env) => {
+    const emp = mapaEmpresas.get(env.empresa_id);
+    return {
+      id: `envio-${env.id}`,
+      tipo: "envios",
+      empresa: emp?.nome_empresa || `Empresa #${env.empresa_id}`,
+      descricao: `Envio de ${env.tipo_dado || "dados"} (${env.pilar})`,
+      quando: formatarDataRelativa(env.created_at),
+      timestamp: new Date(env.created_at || 0).getTime(),
+    };
+  });
+
+  return [...eventosParticipacoes, ...eventosInteracoes, ...eventosEnvios]
+  .sort((a, b) => b.timestamp - a.timestamp)
+  .map(({id, tipo, empresa, descricao, quando}) => ({
+    id,
+    tipo,
+    empresa,
+    descricao,
+    quando
+  }));
+};
+
 export async function carregarDadosPainel() {
   const [
     { data: empresas, error: errEmpresas },
@@ -52,7 +103,12 @@ export async function carregarDadosPainel() {
   const listaParticipacoes = (participacoes || []).filter((p) => p.status !== "cancelou");
   const listaInteracoes = interacoes || [];
 
-  const mapaEmpresas = new Map(listaEmpresas.map((e) => [e.id_empresa, e]));
+  const atividades = montarAtividades({
+    empresas: listaEmpresas,
+    participacoes: listaParticipacoes,
+    interacoes: listaInteracoes,
+    envios: listaEnvios,
+  }).slice(0, 6);
 
   const totalEmpresas = listaEmpresas.length;
 
@@ -125,44 +181,6 @@ export async function carregarDadosPainel() {
     };
   });
 
-  const eventosParticipacao = listaParticipacoes.map((p) => {
-    const emp = mapaEmpresas.get(p.id_empresa);
-    return {
-      id: `part-${p.id_participacao}`,
-      empresa: emp?.nome_empresa || `Empresa #${p.id_empresa}`,
-      descricao: `Participação registrada (${p.status})`,
-      quando: formatarDataRelativa(p.criado_em || p.data),
-      timestamp: new Date(p.criado_em || p.data || 0).getTime(),
-    };
-  });
-
-  const eventosInteracao = listaInteracoes.map((i) => {
-    const emp = mapaEmpresas.get(i.id_empresa);
-    return {
-      id: `inter-${i.id_interacao}`,
-      empresa: emp?.nome_empresa || `Empresa #${i.id_empresa}`,
-      descricao: `Interação (${i.tipo}): ${i.resultado || "acompanhamento registrado"}`,
-      quando: formatarDataRelativa(i.data),
-      timestamp: new Date(i.data || 0).getTime(),
-    };
-  });
-
-  const eventosEnvios = listaEnvios.map((env) => {
-    const emp = mapaEmpresas.get(env.empresa_id);
-    return {
-      id: `envio-${env.id}`,
-      empresa: emp?.nome_empresa || `Empresa #${env.empresa_id}`,
-      descricao: `Envio de ${env.tipo_dado || "dados"} (${env.pilar})`,
-      quando: formatarDataRelativa(env.created_at),
-      timestamp: new Date(env.created_at || 0).getTime(),
-    };
-  });
-
-  const atividades = [...eventosParticipacao, ...eventosInteracao, ...eventosEnvios]
-    .sort((a, b) => b.timestamp - a.timestamp)
-    .slice(0, 6)
-    .map(({ id, empresa, descricao, quando }) => ({id, empresa, descricao, quando}));
-
   const insights = [];
 
   if (engajamentoPorSetor.length > 0) {
@@ -213,4 +231,36 @@ export async function carregarDadosPainel() {
     insights,
     resumoInsights: `Gerado a partir de ${totalEmpresas} empresas · hoje, ${horaAtual}`,
   };
+}
+
+export async function carregarTodasAtividades(){
+
+  const [
+    {data: empresas, error: errEmpresas},
+    {data: participacoes, error: errParti},
+    {data: interacoes, error: errInter},
+    {data: envios, error: errEnvi}
+  ] = await Promise.all([
+    supabase.from("empresa").select ("id_empresa, nome_empresa"),
+    supabase.from("participacao").select("*"),
+    supabase.from("crm_interacao").select(
+      "id_interacao, id_empresa, tipo, resultado, data"
+    ).order (
+      "data",{ascending: false}),
+      supabase.from("envios").select("id, empresa_id, pilar, tipo_dado, status, created_at"),
+  ])
+  
+  if (errEmpresas) throw errEmpresas;
+  if (errParti) throw errParti;
+  if (errInter) throw errInter;
+  if (errEnvi) throw errEnvi;
+
+  const participacoesAtivas = (participacoes || []).filter((p) => p.status !== "cancelou");
+
+  return montarAtividades({
+    empresas: empresas || [],
+    participacoes: participacoesAtivas,
+    interacoes: interacoes || [],
+    envios: envios || [],
+  });
 }
