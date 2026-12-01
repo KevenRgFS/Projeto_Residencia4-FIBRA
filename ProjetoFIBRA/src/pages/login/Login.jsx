@@ -100,13 +100,13 @@ export function Login() {
           </button>
         </form>
 
-        <button
-          type="button"
+        <Link
+          to="/solicitar-acesso"
           className="login-link login-acesso"
-          onClick={() => setAviso("A solicitação de acesso ainda não está disponível.")}
+          style={{ textAlign: "center" }}
         >
           Solicite Acesso
-        </button>
+        </Link>
       </section>
 
       <div className="login-faixa" />

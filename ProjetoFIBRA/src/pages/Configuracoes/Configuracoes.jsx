@@ -1,6 +1,7 @@
 import { AlterarSenha } from "./AlterarSenha";
-import {DuasEtapas} from "./DuasEtapas";
-import {SessoesAtivas } from "./SessoesAtivas";
+import { DuasEtapas } from "./DuasEtapas";
+import { SessoesAtivas } from "./SessoesAtivas";
+import { SolicitacoesAcesso } from "./SolicitacoesAcesso";
 
 import "./configuracoes.css";
 
@@ -14,6 +15,7 @@ return(
         <AlterarSenha/>
         <DuasEtapas/>
         <SessoesAtivas/>
+        <SolicitacoesAcesso/>
     </section>
     );
 }

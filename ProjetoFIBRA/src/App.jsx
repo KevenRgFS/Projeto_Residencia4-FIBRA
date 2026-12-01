@@ -11,6 +11,7 @@ import { Atividades } from "./pages/Atividades/Atividades";
 import './App.css'
 import { RecuperarSenha } from "./pages/login/RecuperarSenha";
 import { RedefinirSenha } from "./pages/login/RedefinirSenha";
+import { SolicitarAcesso } from "./pages/login/SolicitarAcesso";
 
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
         <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+        <Route path="/solicitar-acesso" element={<SolicitarAcesso />} />
 
         <Route element={<RotaProtegida />}>
           <Route element={<Layout />}>

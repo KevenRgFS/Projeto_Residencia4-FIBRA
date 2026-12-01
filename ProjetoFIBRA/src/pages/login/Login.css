@@ -175,3 +175,62 @@
   height: 6px;
   background: linear-gradient(90deg, #16418f 0 25%, #4aa832 25% 50%, #ea4f12 50% 75%, #6cc3bc 75% 100%);
 }
+
+/* ---------- solicitação de acesso ---------- */
+.login-cartao-amplo {
+  max-width: 520px;
+  padding: 36px 36px 24px;
+}
+
+.login-grade-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.login-campo-cheio {
+  grid-column: 1 / -1;
+}
+
+.login-campo select,
+.login-campo textarea {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #dde1e6;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  color: #16233a;
+}
+
+.login-campo select {
+  height: 40px;
+  padding: 0 12px;
+}
+
+.login-campo textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.login-campo select:focus,
+.login-campo textarea:focus {
+  outline: 2px solid #8fd3ee;
+  border-color: #8fd3ee;
+}
+
+.login-lista-erros {
+  padding-left: 26px;
+}
+
+.login-entrar-compacto {
+  margin-top: 24px;
+}
+
+@media (max-width: 540px) {
+  .login-grade-dupla {
+    grid-template-columns: 1fr;
+  }
+}

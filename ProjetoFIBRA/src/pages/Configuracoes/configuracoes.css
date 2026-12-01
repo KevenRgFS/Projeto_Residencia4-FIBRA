@@ -116,3 +116,167 @@
 .btn-salvar-senha:hover {
     background: #439b2b;
 }
+
+/* ---------- Solicitações de Acesso ---------- */
+.solicitacoes-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.solicitacoes-topo h3 {
+    margin: 0 0 4px;
+}
+
+.solicitacoes-subtitulo {
+    margin: 0;
+    font-size: 13px;
+    color: #4c5b78;
+}
+
+.solicitacoes-controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.solicitacao-aba,
+.solicitacao-btn-atualizar {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid #cfe3ee;
+    background: #ffffff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #344054;
+    cursor: pointer;
+}
+
+.solicitacao-aba.ativa {
+    background: #d9eefa;
+    border-color: #8fd3ee;
+    color: #0a7bd1;
+}
+
+.solicitacoes-vazio {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: #586579;
+}
+
+.solicitacoes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.solicitacao-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #dce2e9;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.solicitacao-info {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.solicitacao-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #16233a;
+}
+
+.solicitacao-detalhes {
+    margin: 0;
+    font-size: 12px;
+    color: #4c5b78;
+}
+
+.solicitacao-justificativa {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-style: italic;
+    color: #344054;
+}
+
+.solicitacao-data {
+    font-size: 11px;
+    color: #6b7a8c;
+}
+
+.solicitacao-selo {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.solicitacao-selo.pendente {
+    background: #fff3d6;
+    color: #9a5b00;
+}
+
+.solicitacao-selo.aprovada {
+    background: #e3f5dc;
+    color: #2f7d1a;
+}
+
+.solicitacao-selo.recusada {
+    background: #ffe4dc;
+    color: #b83a0a;
+}
+
+.solicitacao-acoes {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-aprovar-solicitacao,
+.btn-recusar-solicitacao {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-aprovar-solicitacao {
+    background: #4aa832;
+    border: 1px solid #358320;
+    color: #ffffff;
+}
+
+.btn-recusar-solicitacao {
+    background: #ffffff;
+    border: 1px solid #ea4f12;
+    color: #ea4f12;
+}
+
+.btn-aprovar-solicitacao:disabled,
+.btn-recusar-solicitacao:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
