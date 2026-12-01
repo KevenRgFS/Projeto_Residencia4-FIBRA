@@ -9,30 +9,31 @@ import { Layout } from "./components/Layout";
 import { Configuracoes } from "./pages/Configuracoes/Configuracoes";
 import { Atividades } from "./pages/Atividades/Atividades";
 import './App.css'
+import { RecuperarSenha } from "./pages/login/RecuperarSenha";
+import { RedefinirSenha } from "./pages/login/RedefinirSenha";
+
 
 function App() {
-
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Login />} />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+        <Route path="/redefinir-senha" element={<RedefinirSenha />} />
 
-          <Route element={<RotaProtegida />}>
-            <Route element={<Layout />}>
-              <Route path="/painel" element={<PainelGeral />} />
-              <Route path="/perfil" element={<Perfil/>} />
-              <Route path="/empresas" element={<DiretorioEmpresas />} />
-              <Route path="/base-de-dados" element={<BasedeDados />} />
-              <Route path="/configuracoes" element={<Configuracoes />} />
-              <Route path="/atividades" element={<Atividades/>} />
-            </Route>
+        <Route element={<RotaProtegida />}>
+          <Route element={<Layout />}>
+            <Route path="/painel" element={<PainelGeral />} />
+            <Route path="/perfil" element={<Perfil />} />
+            <Route path="/empresas" element={<DiretorioEmpresas />} />
+            <Route path="/base-de-dados" element={<BasedeDados />} />
+            <Route path="/configuracoes" element={<Configuracoes />} />
+            <Route path="/atividades" element={<Atividades />} />
           </Route>
-        </Routes>
-      </BrowserRouter>
-
-      <script src="script.js"></script>
-    </>
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

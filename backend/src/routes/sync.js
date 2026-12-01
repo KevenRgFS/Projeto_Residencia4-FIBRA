@@ -2,6 +2,7 @@ const express = require("express");
 const { asyncRoute } = require("../errors");
 const pool = require("../db");
 const { syncHubSpotCompanies } = require("../hubspot");
+const { recordAudit } = require("../audit");
 
 const router = express.Router();
 
@@ -12,6 +13,7 @@ router.get("/", asyncRoute(async (req, res) => {
 
 router.post("/hubspot", asyncRoute(async (req, res) => {
     const result = await syncHubSpotCompanies();
+    await recordAudit(req, "sync.hubspot", "sync", null);
     res.json({ data: result });
 }));
 

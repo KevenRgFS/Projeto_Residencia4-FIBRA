@@ -213,6 +213,235 @@ body {
     color: #778195;
 }
 
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+}
+
+.icon-button:hover {
+    background: #e6ebf1;
+    color: #16418f;
+}
+
+/* =========================
+   NOTIFICAÇÕES (POP-UP)
+========================= */
+
+.notif-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.notif-trigger {
+    position: relative;
+}
+
+.notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background-color: #ff4f12;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.notif-popover {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    background: #ffffff;
+    border: 1px solid #dce2e9;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(22, 65, 143, 0.12);
+    z-index: 100;
+    overflow: hidden;
+    animation: notifFadeIn 0.15s ease-out;
+}
+
+@keyframes notifFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid #dce1e7;
+}
+
+.notif-header strong {
+    font-size: 14px;
+    color: #1c3155;
+}
+
+.notif-count-pill {
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e3f1fa;
+    color: #087bb0;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.notif-mark-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border: none;
+    color: #079bd3;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.notif-mark-all:hover {
+    background: #f4f6f8;
+    color: #16418f;
+}
+
+.notif-list {
+    max-height: 310px;
+    overflow-y: auto;
+}
+
+.notif-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: #687387;
+    font-size: 13px;
+}
+
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f3f7;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.notif-item:hover {
+    background-color: #f8fafc;
+}
+
+.notif-item.unread {
+    background-color: #f2f8fd;
+}
+
+.notif-item-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.notif-item-icon.upload {
+    background: #dff4e3;
+    color: #36a33a;
+}
+
+.notif-item-icon.alerta {
+    background: #ffe4dc;
+    color: #ed4b1d;
+}
+
+.notif-item-icon.usuario {
+    background: #e3f1fa;
+    color: #16418f;
+}
+
+.notif-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notif-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.notif-item-top strong {
+    font-size: 13px;
+    color: #263445;
+}
+
+.notif-item-top small {
+    font-size: 11px;
+    color: #778195;
+    white-space: nowrap;
+}
+
+.notif-item-content p {
+    margin: 0;
+    font-size: 12px;
+    color: #526074;
+    line-height: 1.4;
+}
+
+.notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #079bd3;
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.notif-footer {
+    padding: 10px 16px;
+    text-align: center;
+    background: #f5f7fa;
+    border-top: 1px solid #dce1e7;
+}
+
+.notif-footer a {
+    font-size: 12px;
+    font-weight: bold;
+    color: #16418f;
+    text-decoration: none;
+}
+
+.notif-footer a:hover {
+    color: #079bd3;
+    text-decoration: underline;
+}
+
 
 /* =========================
    CONTENT

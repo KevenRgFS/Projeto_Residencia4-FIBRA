@@ -14,6 +14,7 @@ const dashboardRoutes = require("./src/routes/dashboard");
 const insightRoutes = require("./src/routes/insights");
 const interactionRoutes = require("./src/routes/interactions");
 const syncRoutes = require("./src/routes/sync");
+const notificationRoutes = require("./src/routes/notifications");
 
 const app = express();
 const allowedOrigins = process.env.CORS_ORIGIN?.split(",").map((origin) => origin.trim()).filter(Boolean);
@@ -43,6 +44,7 @@ app.use("/api/v1/dashboard", requireAuth, requireRole("admin", "gestor", "analis
 app.use("/api/v1/insights", requireAuth, requireRole("admin", "gestor", "analista"), insightRoutes);
 app.use("/api/v1/interacoes", requireAuth, requireRole("admin", "gestor", "analista"), interactionRoutes);
 app.use("/api/v1/sincronizacao", requireAuth, requireRole("admin"), syncRoutes);
+app.use("/api/v1/notificacoes", requireAuth, notificationRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "Rota não encontrada." }));
 app.use(errorHandler);

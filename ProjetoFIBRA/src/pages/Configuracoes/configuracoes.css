@@ -1,7 +1,118 @@
 .configuracoes {
-
-    background: #ffff;
-    border: #dce2e9;
-    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #cfe3ee;
+    border-radius: 18px;
     padding: 24px;
+    box-shadow: 0 6px 24px rgba(40, 110, 160, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.configuracoes > h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1b2a4e;
+}
+
+.configuracoes > p {
+    margin: -12px 0 4px;
+    font-size: 0.95rem;
+    color: #4c5b78;
+}
+
+.alterar-senha-box {
+    border: 1px solid #cfe3ee;
+    border-radius: 14px;
+    padding: 20px;
+    background-color: #f4f5f7;
+}
+
+.alterar-senha-box h3 {
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1b2a4e;
+}
+
+.alterar-senha-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.alterar-senha-box label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #16192c;
+}
+
+.alterar-senha-box input {
+    box-sizing: border-box;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #dde1e6;
+    border-radius: 10px;
+    background-color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    color: #16233a;
+    transition: border-color 0.15s ease, outline-color 0.15s ease;
+}
+
+.alterar-senha-box input::placeholder {
+    color: #7b8493;
+}
+
+/* Brilho e borda idênticos à tela de login */
+.alterar-senha-box input:focus {
+    outline: 2px solid #8fd3ee;
+    border-color: #8fd3ee;
+}
+
+.config-aviso {
+    margin: 14px 0 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.config-aviso.erro {
+    background: #ffe9e3;
+    color: #b83a0a;
+}
+
+.config-aviso.ok {
+    background: #e6f6ec;
+    color: #266b18;
+}
+
+.alterar-senha-acoes {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-salvar-senha {
+    height: 40px;
+    padding: 0 22px;
+    border: 2px solid #1d4f91;
+    border-radius: 8px;
+    background: #4aa832;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.btn-salvar-senha:hover {
+    background: #439b2b;
 }

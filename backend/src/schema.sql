@@ -162,3 +162,7 @@ CREATE INDEX IF NOT EXISTS idx_participations_action_date ON participations(acti
 CREATE INDEX IF NOT EXISTS idx_interactions_company_date ON crm_interactions(company_id, occurred_at DESC);
 CREATE INDEX IF NOT EXISTS idx_scores_company_date ON engagement_scores(company_id, calculated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
+
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS reset_token VARCHAR(255),
+ADD COLUMN IF NOT EXISTS reset_token_expires TIMESTAMPTZ;
