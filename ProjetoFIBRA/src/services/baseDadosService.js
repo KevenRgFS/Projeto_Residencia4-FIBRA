@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabaseClient";
+import { supabase, supabaseConfigurado } from "../lib/supabaseClient";
 import { gerarHashArquivo, validarPlanilha } from "../utils/validadorPlanilha";
 
 const TABELA = "envios";
@@ -74,6 +74,7 @@ function nomeSeguro(nome) {
 }
 
 export async function listarEmpresas() {
+  if (!supabaseConfigurado) return [];
   const { data, error } = await supabase
     .from("empresa")
     .select("id_empresa, nome_empresa")
@@ -83,6 +84,7 @@ export async function listarEmpresas() {
   return data.map((linha) => ({ id: linha.id_empresa, nome: linha.nome_empresa }));
 }
 export async function listarFila() {
+  if (!supabaseConfigurado) return [];
   const { data, error } = await supabase
     .from(TABELA)
     .select("*")

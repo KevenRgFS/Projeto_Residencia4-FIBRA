@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AreaUpload } from "./AreaUpload";
 import { ClassificacaoEnvio } from "./ClassificacaoEnvio";
+import { EntradaManual } from "./EntradaManual";
 import { FilaProcessamento } from "./FilaProcessamento";
 import { classificacaoInicial } from "../../data/baseDeDados";
 import { validarArquivo } from "../../utils/arquivos";
@@ -160,6 +161,16 @@ export function BasedeDados() {
               )}
 
               <ClassificacaoEnvio empresas={empresas} valores={classificacao} onChange={mudarClassificacao} />
+            </div>
+          ) : aba === "manual" ? (
+            <div className="coluna-envio">
+              <EntradaManual
+                onEmpresaCriada={(nova) =>
+                  setEmpresas((atual) =>
+                    [...atual, nova].sort((a, b) => a.nome.localeCompare(b.nome))
+                  )
+                }
+              />
             </div>
           ) : (
             <div className="coluna-envio aba-vazia">
