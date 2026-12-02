@@ -79,22 +79,23 @@ export function FormularioRelatorioEvento({
           </label>
 
           <label>
-            Horário
-            <input type="time" {...campo("horario")} />
+            Horário *
+            <input type="time" required {...campo("horario")} />
           </label>
 
           <label>
-            Local
+            Local *
             <input
               type="text"
               placeholder="Ex.: Auditório FIBRA ou link da reunião"
+              required
               {...campo("local")}
             />
           </label>
 
           <label>
-            Formato
-            <select {...campo("formato")}>
+            Formato *
+            <select required {...campo("formato")}>
               {FORMATOS_EVENTO.map((formato) => (
                 <option key={formato.valor} value={formato.valor}>
                   {formato.rotulo}
@@ -188,7 +189,7 @@ export function FormularioRelatorioEvento({
                   </label>
 
                   <label>
-                    Cargo
+                    Cargo (opcional)
                     <input
                       type="text"
                       placeholder="Ex.: Gerente de Operações"
@@ -201,7 +202,7 @@ export function FormularioRelatorioEvento({
                   </label>
 
                   <label>
-                    Situação
+                    Situação *
                     <select
                       value={part.situacao}
                       onChange={(e) =>
@@ -218,10 +219,11 @@ export function FormularioRelatorioEvento({
                   </label>
 
                   <label>
-                    E-mail
+                    E-mail *
                     <input
                       type="email"
                       placeholder="participante@empresa.com.br"
+                      required
                       value={part.email}
                       onChange={(e) =>
                         onChangeParticipante(idx, "email", e.target.value)
@@ -231,10 +233,11 @@ export function FormularioRelatorioEvento({
                   </label>
 
                   <label>
-                    Telefone
+                    Telefone *
                     <input
                       type="tel"
                       placeholder="(00) 00000-0000"
+                      required
                       value={part.telefone}
                       onChange={(e) =>
                         onChangeParticipante(idx, "telefone", formatarTelefone(e.target.value))

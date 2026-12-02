@@ -76,16 +76,16 @@ export function FormularioTipoEvento({ valores, onChange, onSubmit, salvando }) 
           </label>
 
           <label>
-            Gera negócios?
-            <select {...campo("geraNegocios")}>
+            Gera negócios? *
+            <select required {...campo("geraNegocios")}>
               <option value="nao">Não</option>
               <option value="sim">Sim</option>
             </select>
           </label>
 
           <label>
-            Status
-            <select {...campo("status")}>
+            Status *
+            <select required {...campo("status")}>
               {STATUS_TIPO_EVENTO.map((st) => (
                 <option key={st.valor} value={st.valor}>
                   {st.rotulo}

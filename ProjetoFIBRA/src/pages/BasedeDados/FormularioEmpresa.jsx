@@ -51,10 +51,11 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Razão social
+            Razão social *
             <input
               type="text"
               placeholder="Ex.: Metalúrgica Cerrado Ltda"
+              required
               {...campo("razaoSocial")}
             />
           </label>
@@ -70,7 +71,7 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            CNAE
+            CNAE (opcional)
             <input
               type="text"
               placeholder="0000-0/00"
@@ -102,24 +103,26 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
         <legend>Localização</legend>
         <div className="classificacao-grade">
           <label>
-            CEP
-            <input type="text" placeholder="00000-000" {...campo("cep")} />
+            CEP *
+            <input type="text" placeholder="00000-000" required {...campo("cep")} />
           </label>
 
           <label>
-            Região Administrativa
+            Região Administrativa *
             <input
               type="text"
               placeholder="Ex.: Taguatinga, Plano Piloto, SIA..."
+              required
               {...campo("regiaoAdministrativa")}
             />
           </label>
 
           <label className="campo-largo">
-            Endereço
+            Endereço *
             <input
               type="text"
               placeholder="Logradouro, número, complemento"
+              required
               {...campo("endereco")}
             />
           </label>
@@ -130,7 +133,7 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
         <legend>Contato</legend>
         <div className="classificacao-grade">
           <label>
-            Contato na empresa
+            Contato na empresa (opcional)
             <input
               type="text"
               placeholder="Nome do ponto focal"
@@ -139,28 +142,31 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Responsável pela empresa
+            Responsável pela empresa *
             <input
               type="text"
               placeholder="Nome do sócio / diretor"
+              required
               {...campo("responsavel")}
             />
           </label>
 
           <label>
-            Telefone
+            Telefone *
             <input
               type="tel"
               placeholder="(00) 00000-0000"
+              required
               {...campo("telefone")}
             />
           </label>
 
           <label>
-            E-mail
+            E-mail *
             <input
               type="email"
               placeholder="contato@empresa.com.br"
+              required
               {...campo("email")}
             />
           </label>
@@ -171,8 +177,8 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
         <legend>Perfil</legend>
         <div className="classificacao-grade">
           <label>
-            Porte
-            <select {...campo("porte")}>
+            Porte *
+            <select required {...campo("porte")}>
               {PORTES_EMPRESA.map((porte) => (
                 <option key={porte.valor} value={porte.valor}>
                   {porte.rotulo}
@@ -182,7 +188,7 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Número de funcionários
+            Número de funcionários (opcional)
             <input
               type="number"
               min="0"
@@ -192,8 +198,8 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Tipo
-            <select {...campo("tipo")}>
+            Tipo *
+            <select required {...campo("tipo")}>
               {TIPOS_EMPRESA.map((tipo) => (
                 <option key={tipo.valor} value={tipo.valor}>
                   {tipo.rotulo}
@@ -208,7 +214,7 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
         <legend>Engajamento</legend>
         <div className="classificacao-grade">
           <label>
-            Nível de maturidade
+            Nível de maturidade (opcional)
             <select {...campo("nivelMaturidade")}>
               <option value="">Selecione o nível</option>
               {NIVEIS_MATURIDADE.map((nivel) => (
@@ -220,13 +226,13 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Data do cadastro
-            <input type="date" {...campo("dataCadastro")} />
+            Data do cadastro *
+            <input type="date" required {...campo("dataCadastro")} />
           </label>
 
           <label>
-            Origem do cadastro
-            <select {...campo("origemCadastro")}>
+            Origem do cadastro *
+            <select required {...campo("origemCadastro")}>
               <option value="">Selecione a origem</option>
               {ORIGENS_CADASTRO.map((origem) => (
                 <option key={origem} value={origem}>
@@ -237,8 +243,8 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Status
-            <select {...campo("status")}>
+            Status *
+            <select required {...campo("status")}>
               {STATUS_EMPRESA.map((st) => (
                 <option key={st.valor} value={st.valor}>
                   {st.rotulo}

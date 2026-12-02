@@ -75,13 +75,24 @@ const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validarEmpresaManual(form) {
   const erros = [];
   const nome = String(form?.nomeEmpresa ?? "").trim();
+  const razao = String(form?.razaoSocial ?? "").trim();
   const cnpjLimpo = limparDigitos(form?.cnpj);
   const setor = String(form?.setor ?? "").trim();
   const cepLimpo = limparDigitos(form?.cep);
+  const regiao = String(form?.regiaoAdministrativa ?? "").trim();
+  const endereco = String(form?.endereco ?? "").trim();
+  const responsavel = String(form?.responsavel ?? "").trim();
+  const telefoneDigitos = limparDigitos(form?.telefone);
   const cnaeLimpo = limparDigitos(form?.cnae);
   const email = String(form?.email ?? "").trim();
+  const porte = String(form?.porte ?? "").trim();
+  const tipo = String(form?.tipo ?? "").trim();
+  const dataCadastro = String(form?.dataCadastro ?? "").trim();
+  const origemCadastro = String(form?.origemCadastro ?? "").trim();
+  const status = String(form?.status ?? "").trim();
 
   if (!nome) erros.push("Informe o Nome da empresa.");
+  if (!razao) erros.push("Informe a Razão social.");
   if (!cnpjLimpo) {
     erros.push("Informe o CNPJ da empresa.");
   } else if (!validarDigitosCNPJ(cnpjLimpo)) {
@@ -89,14 +100,34 @@ export function validarEmpresaManual(form) {
   }
   if (!setor) erros.push("Selecione o Setor da indústria.");
 
-  if (cepLimpo && cepLimpo.length !== 8) {
+  if (!cepLimpo) {
+    erros.push("Informe o CEP.");
+  } else if (cepLimpo.length !== 8) {
     erros.push("O CEP deve conter 8 dígitos.");
   }
+  if (!regiao) erros.push("Informe a Região Administrativa.");
+  if (!endereco) erros.push("Informe o Endereço.");
+
+  if (!responsavel) erros.push("Informe o Responsável pela empresa.");
+  if (!telefoneDigitos) {
+    erros.push("Informe o Telefone da empresa.");
+  } else if (telefoneDigitos.length !== 10 && telefoneDigitos.length !== 11) {
+    erros.push("O Telefone deve conter 10 ou 11 dígitos (com DDD).");
+  }
+  if (!email) {
+    erros.push("Informe o E-mail da empresa.");
+  } else if (!REGEX_EMAIL.test(email)) {
+    erros.push("O E-mail da empresa informado é inválido.");
+  }
+
+  if (!porte) erros.push("Selecione o Porte da empresa.");
+  if (!tipo) erros.push("Selecione o Tipo da empresa.");
+  if (!dataCadastro) erros.push("Informe a Data do cadastro.");
+  if (!origemCadastro) erros.push("Selecione a Origem do cadastro.");
+  if (!status) erros.push("Selecione o Status da empresa.");
+
   if (cnaeLimpo && cnaeLimpo.length !== 7) {
     erros.push("O CNAE deve conter 7 dígitos (0000-0/00).");
-  }
-  if (email && !REGEX_EMAIL.test(email)) {
-    erros.push("O E-mail da empresa informado é inválido.");
   }
 
   if (
@@ -216,6 +247,15 @@ export function validarRelatorioEventoManual(form, empresas) {
   if (!String(form?.data ?? "").trim()) {
     erros.push("Informe a Data do evento.");
   }
+  if (!String(form?.horario ?? "").trim()) {
+    erros.push("Informe o Horário do evento.");
+  }
+  if (!String(form?.local ?? "").trim()) {
+    erros.push("Informe o Local do evento.");
+  }
+  if (!String(form?.formato ?? "").trim()) {
+    erros.push("Selecione o Formato do evento.");
+  }
   if (!String(form?.responsavelRegistro ?? "").trim()) {
     erros.push("Informe o Responsável pelo registro.");
   }
@@ -246,8 +286,17 @@ export function validarRelatorioEventoManual(form, empresas) {
     }
 
     const emailPart = String(p?.email ?? "").trim();
-    if (emailPart && !REGEX_EMAIL.test(emailPart)) {
+    if (!emailPart) {
+      erros.push(`Linha ${linha}: informe o E-mail do participante.`);
+    } else if (!REGEX_EMAIL.test(emailPart)) {
       erros.push(`Linha ${linha}: e-mail do participante inválido.`);
+    }
+
+    const telPart = limparDigitos(p?.telefone);
+    if (!telPart) {
+      erros.push(`Linha ${linha}: informe o Telefone do participante.`);
+    } else if (telPart.length !== 10 && telPart.length !== 11) {
+      erros.push(`Linha ${linha}: telefone do participante deve ter 10 ou 11 dígitos.`);
     }
   });
 
