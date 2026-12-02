@@ -1,7 +1,7 @@
 import {Folder} from "lucide-react";
 import {LayoutGrid} from "lucide-react";
 import {User} from "lucide-react";
-import { FileDatabase } from "lucide-react";
+import { Database } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { BotaoSair } from "./BotaoSair";
 
@@ -17,7 +17,7 @@ return(
                     <NavLink to="/painel"><LayoutGrid /></NavLink>
                     <NavLink to="/perfil"><User /></NavLink>
                     <NavLink to="/empresas"><Folder /></NavLink>
-                    <NavLink to="/base-de-dados"><FileDatabase /></NavLink>
+                    <NavLink to="/base-de-dados"><Database /></NavLink>
                 </nav>
                 <BotaoSair/>
             </aside>

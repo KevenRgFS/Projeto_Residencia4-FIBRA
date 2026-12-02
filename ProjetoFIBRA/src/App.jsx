@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { Login } from "./pages/login/Login";
 import { RotaProtegida } from "./components/RotaProtegida";
@@ -15,6 +16,10 @@ import { SolicitarAcesso } from "./pages/login/SolicitarAcesso";
 
 
 function App() {
+  useEffect(() => {
+    document.body.classList.toggle("dark-mode", localStorage.getItem("fibra_theme") === "dark");
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

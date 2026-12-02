@@ -22,6 +22,66 @@
     color: #4c5b78;
 }
 
+.config-preferencia,
+.config-sair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border: 1px solid #cfe3ee;
+    border-radius: 14px;
+    background: #f4f5f7;
+}
+
+.config-preferencia strong,
+.config-sair strong {
+    color: #1b2a4e;
+    font-size: 14px;
+}
+
+.config-preferencia p,
+.config-sair p {
+    margin-top: 5px;
+    color: #4c5b78;
+    font-size: 13px;
+}
+
+.config-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.config-switch input {
+    width: 18px;
+    height: 18px;
+    accent-color: #16418f;
+    cursor: pointer;
+}
+
+.config-btn-sair {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    background: #fff;
+    color: #b42318;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.config-btn-sair:hover {
+    background: #fff5f4;
+}
+
 .alterar-senha-box {
     border: 1px solid #cfe3ee;
     border-radius: 14px;
@@ -275,8 +335,26 @@
     color: #ea4f12;
 }
 
+.config-btn-sair:focus-visible,
+.config-switch input:focus-visible {
+    outline: 2px solid #079bd3;
+    outline-offset: 2px;
+}
+
 .btn-aprovar-solicitacao:disabled,
 .btn-recusar-solicitacao:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .config-preferencia,
+    .config-sair {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .config-switch {
+        white-space: normal;
+    }
 }

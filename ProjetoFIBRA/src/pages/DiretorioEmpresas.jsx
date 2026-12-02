@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Filtros } from "../components/Filtros";
 import { Table } from "../components/Table";
 import { carregarDiretorioEmpresas } from "../services/empresasService";
+import { useSearchParams } from "react-router-dom";
 
 const FILTROS_INICIAIS = {
   setor: "",
@@ -11,6 +12,7 @@ const FILTROS_INICIAIS = {
 };
 
 export function DiretorioEmpresas() {
+  const [searchParams] = useSearchParams();
   const [empresas, setEmpresas] = useState([]);
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS);
   const [carregando, setCarregando] = useState(true);
@@ -63,7 +65,16 @@ export function DiretorioEmpresas() {
     setFiltros(FILTROS_INICIAIS);
   }
 
+  const termoBusca = normalizarBusca(searchParams.get("search") || "");
+  const termoNumerico = termoBusca.replace(/\D/g, "");
   const empresasFiltradas = empresas.filter((emp) => {
+    if (termoBusca) {
+      const nome = normalizarBusca(emp.nome);
+      const cnpj = String(emp.cnpj || "").replace(/\D/g, "");
+      if (!nome.includes(termoBusca) && (!termoNumerico || !cnpj.includes(termoNumerico))) {
+        return false;
+      }
+    }
     if (filtros.setor && emp.setor !== filtros.setor) return false;
     if (filtros.porte && emp.porte !== filtros.porte) return false;
     if (filtros.pilar && !emp.pilares.includes(filtros.pilar)) return false;
@@ -79,6 +90,11 @@ export function DiretorioEmpresas() {
         onLimpar={limparFiltros}
         onAtualizar={atualizarEmpresas}
       />
+      {searchParams.get("search")?.trim() && (
+        <p className="company-search-summary" role="status">
+          {empresasFiltradas.length} empresa(s) encontrada(s) para “{searchParams.get("search").trim()}”.
+        </p>
+      )}
       {erro && <p style={{ color: "red", padding: "1rem" }}>{erro}</p>}
       {carregando ? (
         <p style={{ padding: "1rem" }}>Carregando empresas...</p>
@@ -87,4 +103,12 @@ export function DiretorioEmpresas() {
       )}
     </>
   );
+}
+
+function normalizarBusca(valor) {
+  return String(valor)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR")
+    .trim();
 }

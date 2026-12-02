@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Search, Bolt, BellRing, CheckCheck, CircleAlert, FileSpreadsheet, UserPlus } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Search, Settings2, BellRing, CheckCheck, CircleAlert, FileSpreadsheet, UserPlus } from "lucide-react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { listarNotificacoes, obterIdsLidos, salvarIdsLidos } from "../services/notificacaoService";
+import { obterUsuario } from "../services/autenticacaoService";
+import { ROTULOS_PERFIL } from "../utils/perfis";
 
 const TITULOS = {
     "/painel": "Painel Geral",
@@ -30,10 +32,32 @@ function formatarTempoRelativo(isoDate) {
 
 export function Header() {
     const { pathname } = useLocation();
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const buscaAtual = pathname === "/empresas" ? searchParams.get("search") || "" : "";
+    const [usuario, setUsuario] = useState(obterUsuario);
     const [notificacoesAbertas, setNotificacoesAbertas] = useState(false);
     const [notificacoes, setNotificacoes] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const notifRef = useRef(null);
+
+    useEffect(() => {
+        function atualizarUsuario() {
+            setUsuario(obterUsuario());
+        }
+
+        window.addEventListener("fibra:usuario-atualizado", atualizarUsuario);
+        return () => window.removeEventListener("fibra:usuario-atualizado", atualizarUsuario);
+    }, []);
+
+    function pesquisarEmpresas(evento) {
+        evento.preventDefault();
+        const termo = evento.currentTarget.elements.search.value.trim();
+        navigate({
+            pathname: "/empresas",
+            search: termo ? `?search=${encodeURIComponent(termo)}` : "",
+        });
+    }
 
     const carregarNotificacoes = useCallback(async () => {
         try {
@@ -47,9 +71,12 @@ export function Header() {
     }, []);
 
     useEffect(() => {
-        carregarNotificacoes();
+        const carregamentoInicial = setTimeout(carregarNotificacoes, 0);
         const intervalo = setInterval(carregarNotificacoes, 60000);
-        return () => clearInterval(intervalo);
+        return () => {
+            clearTimeout(carregamentoInicial);
+            clearInterval(intervalo);
+        };
     }, [carregarNotificacoes]);
 
     const naoLidas = notificacoes.filter((item) => !item.lida).length;
@@ -95,17 +122,22 @@ export function Header() {
             </div>
 
             <div className="top-actions">
-                <input
-                    type="text"
-                    placeholder=" Buscar empresas, programas, CNPJ..."
-                />
+                <form className="header-search" onSubmit={pesquisarEmpresas} role="search">
+                    <input
+                        key={`${pathname}:${buscaAtual}`}
+                        name="search"
+                        type="search"
+                        defaultValue={buscaAtual}
+                        placeholder="Buscar empresas ou CNPJ..."
+                        aria-label="Buscar empresas por nome ou CNPJ"
+                    />
+                    <button className="search-icon" type="submit" aria-label="Pesquisar empresas">
+                        <Search className="i-icons" />
+                    </button>
+                </form>
 
-                <button className="search-icon" type="button">
-                    <Search className="i-icons" />
-                </button>
-
-                <Link to="/configuracoes" className="icon-button" title="Configurações">
-                    <Bolt className="i-icons" />
+                <Link to="/configuracoes" className="icon-button" title="Configurações" aria-label="Abrir configurações">
+                    <Settings2 className="i-icons" />
                 </Link>
 
                 <div className="notif-wrapper" ref={notifRef}>
@@ -193,8 +225,8 @@ export function Header() {
                 </div>
 
                 <Link to="/perfil" className="user">
-                    <strong>Roberto Silva</strong>
-                    <small>Analista Sênior</small>
+                    <strong>{usuario?.name || "Usuário"}</strong>
+                    <small>{usuario?.jobTitle || ROTULOS_PERFIL[usuario?.role] || "Perfil"}</small>
                 </Link>
             </div>
         </header>

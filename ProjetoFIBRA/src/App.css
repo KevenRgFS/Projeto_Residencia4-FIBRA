@@ -152,6 +152,12 @@ body {
     gap: 10px;
 }
 
+.header-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .top-actions input {
     width: 300px;
     height: 34px;
@@ -729,4 +735,175 @@ tbody tr:hover {
     background: #079bd3;
     color: white;
     border-color: #079bd3;
+}
+
+.company-search-summary {
+    margin: -4px 0 16px;
+    color: #526074;
+    font-size: 13px;
+}
+
+body.dark-mode {
+    color-scheme: dark;
+    background: #111827;
+    color: #e5e7eb;
+}
+
+body.dark-mode .main,
+body.dark-mode .content {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+body.dark-mode .login {
+    color-scheme: dark;
+    background: #111827;
+}
+
+body.dark-mode .login-cartao {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+body.dark-mode .login .login-marca,
+body.dark-mode .login-campo {
+    color: #f3f4f6;
+}
+
+body.dark-mode .login-subtitulo {
+    color: #aab4c3;
+}
+
+body.dark-mode .login-campo input,
+body.dark-mode .login-campo select,
+body.dark-mode .login-campo textarea {
+    background: #111827;
+    border-color: #475467;
+    color: #e5e7eb;
+}
+
+body.dark-mode .login-instrucao-senha {
+    background: #182233;
+    border-color: #374151;
+    color: #d1d8e2;
+}
+
+body.dark-mode .topbar,
+body.dark-mode .filters,
+body.dark-mode .table-container,
+body.dark-mode .import-container,
+body.dark-mode .notif-popover,
+body.dark-mode .configuracoes,
+body.dark-mode .config-preferencia,
+body.dark-mode .config-sair,
+body.dark-mode .alterar-senha-box,
+body.dark-mode .solicitacao-item,
+body.dark-mode .painel .card,
+body.dark-mode .perfil-cartao,
+body.dark-mode .atividade-card,
+body.dark-mode .usuarios-card,
+body.dark-mode .bd-card {
+    background: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+body.dark-mode .brand strong,
+body.dark-mode .user,
+body.dark-mode .user strong,
+body.dark-mode .notif-header strong,
+body.dark-mode .notif-item-top strong,
+body.dark-mode .configuracoes > h2,
+body.dark-mode .config-preferencia strong,
+body.dark-mode .config-sair strong,
+body.dark-mode .alterar-senha-box h3,
+body.dark-mode .alterar-senha-box label,
+body.dark-mode .solicitacao-cabecalho,
+body.dark-mode .painel h2,
+body.dark-mode .linha-tempo strong,
+body.dark-mode .insight strong,
+body.dark-mode .perfil-titulo,
+body.dark-mode .bd-titulo {
+    color: #f3f4f6;
+}
+
+body.dark-mode .brand span,
+body.dark-mode .user small,
+body.dark-mode .configuracoes > p,
+body.dark-mode .config-preferencia p,
+body.dark-mode .config-sair p,
+body.dark-mode .config-switch,
+body.dark-mode .company-search-summary,
+body.dark-mode .notif-item-content p,
+body.dark-mode .notif-empty,
+body.dark-mode .linha-tempo p,
+body.dark-mode .insight p,
+body.dark-mode .perfil-resumo small,
+body.dark-mode .solicitacoes-subtitulo,
+body.dark-mode .solicitacao-detalhes,
+body.dark-mode .solicitacao-justificativa {
+    color: #aab4c3;
+}
+
+body.dark-mode .top-actions input,
+body.dark-mode .filters select,
+body.dark-mode .import-container input,
+body.dark-mode .alterar-senha-box input,
+body.dark-mode .alterar-senha-box select,
+body.dark-mode .perfil-contorno,
+body.dark-mode .pagination button,
+body.dark-mode .clear-button,
+body.dark-mode .solicitacao-aba,
+body.dark-mode .solicitacao-btn-atualizar,
+body.dark-mode .config-btn-sair {
+    background: #111827;
+    border-color: #475467;
+    color: #e5e7eb;
+}
+
+body.dark-mode .top-actions input::placeholder,
+body.dark-mode .alterar-senha-box input::placeholder {
+    color: #9ca3af;
+}
+
+body.dark-mode .icon-button,
+body.dark-mode .search-icon {
+    background: #374151;
+    color: #e5e7eb;
+}
+
+body.dark-mode .notif-footer {
+    background: #182233;
+    border-color: #374151;
+}
+
+body.dark-mode th,
+body.dark-mode td {
+    border-color: #374151;
+    color: #d1d8e2;
+}
+
+body.dark-mode tbody tr:hover,
+body.dark-mode .notif-item:hover,
+body.dark-mode .notif-item.unread {
+    background: #273449;
+}
+
+body.dark-mode .config-aviso.erro {
+    background: #451a1a;
+    color: #fda29b;
+}
+
+body.dark-mode .config-aviso.ok {
+    background: #153322;
+    color: #86efac;
+}
+
+body.dark-mode .config-switch input {
+    accent-color: #079bd3;
+}
+
+body.dark-mode .config-btn-sair {
+    border-color: #7f1d1d;
+    color: #fda29b;
 }

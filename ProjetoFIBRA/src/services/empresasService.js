@@ -26,7 +26,7 @@ export async function carregarDiretorioEmpresas() {
   ] = await Promise.all([
     supabase
       .from("empresa")
-      .select("id_empresa, nome_empresa, setor, porte, situacao_cadastral")
+      .select("id_empresa, nome_empresa, cnpj, setor, porte, situacao_cadastral")
       .order("nome_empresa", { ascending: true }),
     supabase.from("participacao").select("*"),
     supabase
@@ -86,6 +86,7 @@ export async function carregarDiretorioEmpresas() {
     return {
       id: emp.id_empresa,
       nome: emp.nome_empresa,
+      cnpj: emp.cnpj || "",
       setor: emp.setor || "Não informado",
       porte: emp.porte || "Não informado",
       score,
