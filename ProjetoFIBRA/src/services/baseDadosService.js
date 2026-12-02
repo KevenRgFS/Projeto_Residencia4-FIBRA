@@ -1,5 +1,7 @@
 import { supabase, supabaseConfigurado } from "../lib/supabaseClient";
-import { gerarHashArquivo, validarPlanilha } from "../utils/validadorPlanilha";
+import { gerarHashArquivo, validarPlanilha, validarPlanilhaTiposEvento, validarPlanilhaRelatorioEvento,} from "../utils/validadorPlanilha";
+import { tipoPorId} from "../data/tiposDeEnvio"; 
+
 
 const TABELA = "envios";
 const BUCKET = "base-de-dados";
@@ -26,15 +28,9 @@ function mapearPilarTela(pilarSelecionado) {
   return "DIAGNOSTICO_E_CAPACITACAO";
 }
 
-function mapearTipoImportacao(tipoDado) {
-  const norm = String(tipoDado ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  if (norm.includes("presenca") || norm.includes("evento")) return "presenca_evento";
-  if (norm.includes("empresa") || norm.includes("cadastro") || norm.includes("lote")) {
-    return "cadastro_empresas";
-  }
+function mapearTipoImportacao(tipoEnvio) {
+  if (tipoEnvio === "participacao_evento") return "presenca_evento";
+  if (tipoEnvio === "cadastro_empresas") return "cadastro_empresas";
   return "outro";
 }
 
@@ -83,18 +79,29 @@ export async function listarEmpresas() {
   if (error) throw new Error(`Não foi possível carregar as empresas: ${error.message}`);
   return data.map((linha) => ({ id: linha.id_empresa, nome: linha.nome_empresa }));
 }
+
+export async function listarEventos(){
+    const { data, error } = await supabase
+    .from("evento")
+    .select("id_evento, nome")
+    .order("nome", { ascending: true });
+
+  if (error) throw new Error(`Não foi possível carregar os eventos: ${error.message}`);
+  return data.map((linha) => ({ id: linha.id_evento, nome: linha.nome }));
+}
+
 export async function listarFila() {
   if (!supabaseConfigurado) return [];
   const { data, error } = await supabase
     .from(TABELA)
     .select("*")
     .not("nome", "like", "% - Linha %")
+    .is("observacoes", null)
     .order("created_at", { ascending: true });
 
   if (error) throw new Error(`Não foi possível carregar a fila: ${error.message}`);
   return data.map(paraItem);
 }
-
 
 export async function enviarArquivo(arquivo, classificacao) {
   const caminho = `${crypto.randomUUID()}-${nomeSeguro(arquivo.name)}`;
@@ -107,8 +114,8 @@ export async function enviarArquivo(arquivo, classificacao) {
     throw new Error(`Falha ao enviar "${arquivo.name}": ${erroUpload.message}`);
   }
 
+  const tipo = tipoPorId(classificacao?.tipoEnvio);
   const pilarMapeado = mapearPilarTela(classificacao?.pilar);
-  const empresaId = classificacao?.empresaId ? Number(classificacao.empresaId) : null;
 
   const { data, error } = await supabase
     .from(TABELA)
@@ -119,10 +126,11 @@ export async function enviarArquivo(arquivo, classificacao) {
       status: "na_fila",
       progresso: 0,
       caminho_arquivo: caminho,
-      empresa_id: empresaId,
-      pilar: pilarMapeado,
-      tipo_dado: classificacao?.tipoDado || "Cadastro em lote",
-      periodo: classificacao?.periodo || "2026-Q4",
+      tipo_dado: classificacao.tipoEnvio,
+      empresa_id: tipo?.campos.includes("empresa") ? Number(classificacao.empresaId) : null,
+      pilar: tipo?.campos.includes("pilar") ? pilarMapeado : null,
+      evento_id: classificacao.eventoId ? Number(classificacao.eventoId) : null,
+      periodo: classificacao.periodo || null,
     })
     .select()
     .single();
@@ -133,6 +141,8 @@ export async function enviarArquivo(arquivo, classificacao) {
 
   return paraItem(data);
 }
+
+
 export async function processarItens(ids, onAtualizarItem) {
     const { data: empresasExistentes } = await supabase
       .from("empresa")
@@ -163,6 +173,22 @@ export async function processarItens(ids, onAtualizarItem) {
       if (errDownload) throw new Error(`Erro ao baixar arquivo: ${errDownload.message}`);
 
       const buffer = await blob.arrayBuffer();
+
+      if (envio.tipo_dado === "documento_apoio") {
+        const { data: docOk } = await supabase
+          .from(TABELA)
+          .update({
+            status: "indexado",
+            progresso: 100,
+            detalhe: "Documento de apoio guardado como referência.",
+          })
+          .eq("id", id)
+          .select()
+          .single();
+        if (docOk && onAtualizarItem) onAtualizarItem(paraItem(docOk));
+        continue;
+      }
+
       const hashArquivo = await gerarHashArquivo(buffer);
 
       // Caso 10: Planilha reenviada
@@ -180,7 +206,7 @@ export async function processarItens(ids, onAtualizarItem) {
             id_envio: envio.id,
             tipo: mapearTipoImportacao(envio.tipo_dado),
             status: "concluida_com_pendencias",
-            hash_arquivo: hashArquivo,
+            hash_arquivo: null,
             total_linhas: 0,
             linhas_ok: 0,
             linhas_pendentes: 1,
@@ -199,8 +225,9 @@ export async function processarItens(ids, onAtualizarItem) {
             motivo: "duplicada_na_planilha",
             dados: {
               tipo_registro: "REVISÃO HUMANA",
-              descricao: "Caso 10: Planilha idêntica já enviada anteriormente — encaminhada para revisão humana.",
+              descricao: `Caso 10: Planilha idêntica ao lote #${importacaoAnterior.id_importacao} — encaminhada para revisão humana.`,
               nome_arquivo: envio.nome,
+              hash_original: hashArquivo,
             },
           });
         }
@@ -210,7 +237,7 @@ export async function processarItens(ids, onAtualizarItem) {
           .update({
             status: "erro",
             progresso: 100,
-            detalhe: "Caso 10: Planilha reenviada detectada (hash idêntico) — enviada para revisão humana.",
+            detalhe: `Caso 10: Planilha reenviada (idêntica ao lote #${importacaoAnterior.id_importacao}) — enviada para revisão humana.`,
           })
           .eq("id", id)
           .select()
@@ -220,11 +247,19 @@ export async function processarItens(ids, onAtualizarItem) {
         continue;
       }
 
-      const resultado = validarPlanilha(buffer, {
-        empresasExistentes: empresasExistentes || Array.of(),
-        pilarPadrao: envio.pilar || "DIAGNOSTICO_E_CAPACITACAO",
-        tipoDado: envio.tipo_dado || "",
-      });
+
+      let resultado;
+      if (envio.tipo_dado === "tipos_evento") {
+        resultado = validarPlanilhaTiposEvento(buffer, envio.pilar);
+      } else if (envio.tipo_dado === "relatorio_evento") {
+        resultado = validarPlanilhaRelatorioEvento(buffer);
+      } else {
+        resultado = validarPlanilha(buffer, {
+          empresasExistentes: empresasExistentes || Array.of(),
+          pilarPadrao: envio.pilar || "DIAGNOSTICO_E_CAPACITACAO",
+          tipoDado: envio.tipo_dado === "participacao_evento" ? "presenca" : "cadastro",
+        });
+      }
 
       // Caso 14: Estrutura quebrada
             if (resultado.statusArquivo === "rejeitado") {
@@ -344,55 +379,75 @@ export async function processarItens(ids, onAtualizarItem) {
       let gravadas = 0;
 
       for (const item of aceitas) {
-        let idEmpresaFinal = item.idEmpresaExistente;
+        if (envio.tipo_dado === "tipos_evento") {
+          // 1. Grava na tabela `evento`
+          const { error: errEv } = await supabase.from("evento").insert(item.evento);
+          if (errEv) throw new Error(`Erro ao inserir evento "${item.evento.nome}": ${errEv.message}`);
+        } else if (envio.tipo_dado === "relatorio_evento") {
+          // 2. Grava na tabela `relatorio_evento`
+          const { error: errRel } = await supabase.from("relatorio_evento").insert(item.relatorio);
+          if (errRel) throw new Error(`Erro ao inserir relatório "${item.relatorio.nome}": ${errRel.message}`);
+        } else if (envio.tipo_dado === "participacao_evento") {
+          // 3. Grava na tabela `participacao` (usa empresa já cadastrada + evento selecionado na tela)
+          if (!item.idEmpresaExistente) {
+            throw new Error(`Linha ${item.numeroLinha}: Empresa não cadastrada para registrar presença.`);
+          }
 
-        if (idEmpresaFinal) {
-          await supabase
-            .from("empresa")
-        .update({
-          setor: item.empresa.setor,
-          porte: item.empresa.porte,
-          potencial: item.empresa.potencial,
-          lideraca_feminina: item.empresa.lideraca_feminina,
-        })
-            .eq("id_empresa", idEmpresaFinal);
-        } else {
-          const { data: novaEmp, error: errIns } = await supabase
-            .from("empresa")
-            .insert(item.empresa)
-            .select("id_empresa")
-            .single();
-          if (errIns) throw new Error(`Erro ao inserir ${item.empresa.nome_empresa}: ${errIns.message}`);
-          idEmpresaFinal = novaEmp.id_empresa;
-        }
-
-        if (item.evento) {
-          await supabase.from("participacao").insert({
-            id_empresa: idEmpresaFinal,
+          const { error: errPart } = await supabase.from("participacao").insert({
+            id_empresa: item.idEmpresaExistente,
+            id_evento: envio.evento_id || null,
             id_importacao: idImportacao || null,
-            data: new Date().toISOString().split("T").at(0),
+            data: item.participante?.data || new Date().toISOString().split("T").at(0),
             status: "presente",
+            nome_participante: item.participante?.nome_participante || null,
+            cargo: item.participante?.cargo || null,
+            email: item.participante?.email || null,
+            telefone: item.participante?.telefone || null,
           });
-        }
-
-        if (gravadas === 0 && !envio.empresa_id) {
-          await supabase
-            .from(TABELA)
-            .update({ empresa_id: idEmpresaFinal, pilar: item.pilar })
-            .eq("id", id);
+          if (errPart) throw new Error(`Erro ao registrar participação na linha ${item.numeroLinha}: ${errPart.message}`);
         } else {
-          await supabase.from(TABELA).insert({
-            nome: `${envio.nome} - Linha ${item.numeroLinha}`,
-            tamanho_bytes: envio.tamanho_bytes,
-            detalhe: item.avisos.length > 0 ? item.avisos.join(" | ") : "Importado sem avisos",
-            status: "indexado",
-            progresso: 100,
-            caminho_arquivo: envio.caminho_arquivo,
-            empresa_id: idEmpresaFinal,
-            pilar: item.pilar,
-            tipo_dado: envio.tipo_dado || "Importação em lote",
-            periodo: envio.periodo || "2026-Q4",
-          });
+          // 4. `cadastro_empresas`: grava na tabela `empresa` e vincula o pilar em `envios`
+          let idEmpresaFinal = item.idEmpresaExistente;
+
+          if (idEmpresaFinal) {
+            await supabase
+              .from("empresa")
+              .update({
+                setor: item.empresa.setor,
+                porte: item.empresa.porte,
+                potencial: item.empresa.potencial,
+                lideraca_feminina: item.empresa.lideraca_feminina,
+              })
+              .eq("id_empresa", idEmpresaFinal);
+          } else {
+            const { data: novaEmp, error: errIns } = await supabase
+              .from("empresa")
+              .insert(item.empresa)
+              .select("id_empresa")
+              .single();
+            if (errIns) throw new Error(`Erro ao inserir ${item.empresa.nome_empresa}: ${errIns.message}`);
+            idEmpresaFinal = novaEmp.id_empresa;
+          }
+
+          if (gravadas === 0 && !envio.empresa_id) {
+            await supabase
+              .from(TABELA)
+              .update({ empresa_id: idEmpresaFinal, pilar: item.pilar })
+              .eq("id", id);
+          } else {
+            await supabase.from(TABELA).insert({
+              nome: `${envio.nome} - Linha ${item.numeroLinha}`,
+              tamanho_bytes: envio.tamanho_bytes,
+              detalhe: item.avisos.length > 0 ? item.avisos.join(" | ") : "Importado sem avisos",
+              status: "indexado",
+              progresso: 100,
+              caminho_arquivo: envio.caminho_arquivo,
+              empresa_id: idEmpresaFinal,
+              pilar: item.pilar,
+              tipo_dado: envio.tipo_dado || null,
+              periodo: envio.periodo || null,
+            });
+          }
         }
 
         gravadas++;
@@ -436,8 +491,21 @@ export async function processarItens(ids, onAtualizarItem) {
 }
 
 export async function limparFila() {
-  const { error } = await supabase.from(TABELA).delete().in("status", Array.of("na_fila", "erro"));
-  if (error) throw new Error(`Não foi possível limpar a fila: ${error.message}`);
+  const { error: errDel } = await supabase
+    .from(TABELA)
+    .delete()
+    .in("status", Array.of("na_fila", "erro"));
+
+  if (errDel) throw new Error(`Não foi possível limpar a fila: ${errDel.message}`);
+
+  const { error: errUpd } = await supabase
+    .from(TABELA)
+    .update({ observacoes: "oculto_fila" })
+    .eq("status", "indexado")
+    .is("observacoes", null);
+
+  if (errUpd) throw new Error(`Não foi possível limpar os itens concluídos: ${errUpd.message}`);
+
   return listarFila();
 }
 

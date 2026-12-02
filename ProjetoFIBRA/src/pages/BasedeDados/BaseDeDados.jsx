@@ -6,11 +6,13 @@ import { FilaProcessamento } from "./FilaProcessamento";
 import { classificacaoInicial } from "../../data/baseDeDados";
 import { validarArquivo } from "../../utils/arquivos";
 import { HistoricoEnvios } from "./HistoricoEnvios";
+import { tipoPorId } from "../../data/tiposDeEnvio";
 import {
   listarFila,
   listarEmpresas,
   enviarArquivo,
   processarItens,
+  listarEventos,
   limparFila,
 } from "../../services/baseDadosService";
 import "./BaseDeDados.css";
@@ -27,6 +29,7 @@ export function BasedeDados() {
   const [classificacao, setClassificacao] = useState(classificacaoInicial);
   const [fila, setFila] = useState([]);
   const [empresas, setEmpresas] = useState([]);
+  const [eventos, setEventos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [processando, setProcessando] = useState(false);
   const [erros, setErros] = useState([]);
@@ -59,6 +62,19 @@ export function BasedeDados() {
     return () => { ativo = false; };
   }, []);
 
+    useEffect(() => {
+    let ativo = true;
+    listarEventos()
+      .then((lista) => {
+        if (ativo) setEventos(lista);
+      })
+      .catch((e) => {
+        if (ativo) setErros((atual) => [...atual, e.message]);
+      });
+    return () => { ativo = false; };
+  }, []);
+
+
   const pendentes = fila.filter((i) => i.status === "na_fila" || i.status === "erro");
 
   function mudarClassificacao(campo, valor) {
@@ -69,7 +85,22 @@ export function BasedeDados() {
     setFila((atual) => atual.map((i) => (i.id === itemNovo.id ? itemNovo : i)));
   }
 
+  function validarClassificacao(c) {
+  const tipo = tipoPorId(c.tipoEnvio);
+  if (!tipo) return "Escolha o tipo de planilha.";
+  if (tipo.campos.includes("empresa") && !c.empresaId) return "Selecione a empresa vinculada.";
+  if (tipo.campos.includes("evento") && !c.eventoId) return "Selecione o evento.";
+  return null;
+}
+
   async function receberArquivos(arquivos) {
+
+    const erroValidacao = validarClassificacao(classificacao); // <-- confira se o seu estado se chama "classificacao"
+    if (erroValidacao) {
+      setErros([erroValidacao]);
+      return;
+    }
+
     const mensagens = [];
     const validos = [];
 
@@ -160,7 +191,7 @@ export function BasedeDados() {
                 </ul>
               )}
 
-              <ClassificacaoEnvio empresas={empresas} valores={classificacao} onChange={mudarClassificacao} />
+              <ClassificacaoEnvio empresas={empresas} eventos={eventos} valores={classificacao} onChange={mudarClassificacao} />
             </div>
           ) : aba === "manual" ? (
             <div className="coluna-envio">

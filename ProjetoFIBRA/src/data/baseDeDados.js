@@ -11,7 +11,8 @@ export const tiposDeDado = [
 export const classificacaoInicial = {
   empresaId: "",
   pilar: "Diagnóstico",
-  tipoDado: "",
+  eventoId: "",
+  tipoEnvio: "",
   periodo: "",
   observacoes: "",
 };
