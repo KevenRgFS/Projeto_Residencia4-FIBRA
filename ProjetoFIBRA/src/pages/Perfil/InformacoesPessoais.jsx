@@ -17,8 +17,6 @@ export function InformacoesPessoais({ valores, onAlterar, alterado, salvando, on
         <Campo rotulo="Cargo" chave="cargo" valores={valores} onAlterar={onAlterar} />
         <Campo rotulo="E-mail institucional" chave="email" tipo="email" valores={valores} onAlterar={onAlterar} />
         <Campo rotulo="Telefone" chave="telefone" tipo="tel" valores={valores} onAlterar={onAlterar} />
-        <Campo rotulo="Departamento" chave="departamento" valores={valores} onAlterar={onAlterar} />
-
       </div>
 
       <div className="perfil-acoes">

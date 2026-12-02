@@ -1,4 +1,5 @@
-// Pega a primeira letra do primeiro e do último nome: "Roberto Silva" vira "RS"
+import { ROTULOS_PERFIL } from "../../utils/perfis";
+
 function iniciais(nome) {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return "?";
@@ -22,7 +23,7 @@ export function CartaoPerfil({ perfil, foto, onFoto }) {
 
       <div className="perfil-resumo">
         <h2>{perfil.nome_completo}</h2>
-        <p>{perfil.cargo} · {perfil.organizacao}</p>
+        <p>{perfil.cargo || ROTULOS_PERFIL[perfil.role] || "—"} · {perfil.organizacao}</p>
         <small>{perfil.email}</small>
       </div>
 

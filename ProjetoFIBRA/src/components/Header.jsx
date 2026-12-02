@@ -2,6 +2,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Search, Settings2, BellRing, CheckCheck, CircleAlert, FileSpreadsheet, UserPlus } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { listarNotificacoes, obterIdsLidos, salvarIdsLidos } from "../services/notificacaoService";
+import { obterUsuario } from "../services/autenticacaoService";
+import { ROTULOS_PERFIL } from "../utils/perfis";
 
 const TITULOS = {
     "/painel": "Painel Geral",
@@ -33,10 +35,20 @@ export function Header() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const buscaAtual = pathname === "/empresas" ? searchParams.get("search") || "" : "";
+    const [usuario, setUsuario] = useState(obterUsuario);
     const [notificacoesAbertas, setNotificacoesAbertas] = useState(false);
     const [notificacoes, setNotificacoes] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const notifRef = useRef(null);
+
+    useEffect(() => {
+        function atualizarUsuario() {
+            setUsuario(obterUsuario());
+        }
+
+        window.addEventListener("fibra:usuario-atualizado", atualizarUsuario);
+        return () => window.removeEventListener("fibra:usuario-atualizado", atualizarUsuario);
+    }, []);
 
     function pesquisarEmpresas(evento) {
         evento.preventDefault();
@@ -213,8 +225,8 @@ export function Header() {
                 </div>
 
                 <Link to="/perfil" className="user">
-                    <strong>Roberto Silva</strong>
-                    <small>Analista Sênior</small>
+                    <strong>{usuario?.name || "Usuário"}</strong>
+                    <small>{usuario?.jobTitle || ROTULOS_PERFIL[usuario?.role] || "Perfil"}</small>
                 </Link>
             </div>
         </header>

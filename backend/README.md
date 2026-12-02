@@ -10,9 +10,20 @@ API REST em Express e PostgreSQL para empresas, ações, participações, intera
 4. Crie o primeiro usuário definindo `USER_NAME`, `USER_EMAIL` e `USER_PASSWORD` no ambiente e rode `npm run create-user`. A senha precisa ter pelo menos 12 caracteres. Para perfil `empresa`, informe também `USER_COMPANY_ID`.
 5. Rode `npm run dev`. A API fica em `http://localhost:3000`; `GET /health` verifica banco e serviço.
 
+## Publicar a API no Render
+
+O arquivo `render.yaml` na raiz do repositório configura um serviço web para esta API. No Render, crie um Blueprint conectado ao repositório e à branch `master`. Ao configurar o serviço:
+
+1. Defina `DATABASE_URL` com a connection string PostgreSQL do projeto Supabase e mantenha `DATABASE_SSL=true`.
+2. Defina `CORS_ORIGIN` com a origem exata do site publicado na Vercel, sem barra final (por exemplo, `https://projeto-residencia4-fibra.vercel.app`).
+3. O Render gera `JWT_SECRET` automaticamente. Não compartilhe nem adicione valores secretos ao repositório.
+4. Após o primeiro deploy, confirme que `https://<servico>.onrender.com/health` informa `status: ok` e `database: connected`. No Shell do serviço, rode `npm run migrate`.
+5. Para criar a primeira conta, configure temporariamente `USER_NAME`, `USER_EMAIL` e `USER_PASSWORD` nas variáveis do serviço, rode `npm run create-user` no Shell e depois remova `USER_PASSWORD`.
+6. Na Vercel, adicione `VITE_API_URL=https://<servico>.onrender.com/api/v1` às variáveis de ambiente de produção e faça um novo deploy. O login só aceita contas existentes com status `ativo`.
+
 ## Autenticação e perfis
 
-`POST /api/v1/auth/login` recebe `email` e `password` e devolve um JWT Bearer com validade de 8 horas. Rotas de negócio exigem esse token. Os perfis `admin`, `gestor` e `analista` têm acesso conforme a operação; `empresa` só pode consultar a própria organização e não acessa painel consolidado.
+`POST /api/v1/auth/login` recebe `email` e `password` e devolve um JWT Bearer com validade de 8 horas. Rotas de negócio exigem esse token. `GET /api/v1/auth/me` retorna o perfil vinculado ao token atual e `PATCH /api/v1/auth/me` atualiza nome, e-mail, telefone e cargo do próprio usuário. Os perfis `admin`, `gestor` e `analista` têm acesso conforme a operação; `empresa` só pode consultar a própria organização e não acessa painel consolidado.
 
 ## Rotas
 

@@ -1,25 +1,54 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1";
-const CHAVE = "fibra_usuario";
-const espera = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { requisitarApi } from "./apiService";
 
-export async function entrar(nome, senha) {
-  await espera(400);
-  if (!senha) throw new Error("Informe a senha.");
+const TOKEN_KEY = "fibra_token";
+const USER_KEY = "fibra_usuario";
 
-  sessionStorage.setItem(CHAVE, nome);
-  return { nome };
-}
+export async function entrar(email, senha) {
+  const resposta = await requisitarApi("/auth/login", {
+    metodo: "POST",
+    corpo: { email, password: senha },
+  });
 
-export async function entrarComGoogle() {
-  throw new Error("O login com Google ainda não está conectado.");
+  if (!resposta?.token || !resposta?.user?.id || !resposta.user.role) {
+    throw new Error("A API retornou uma resposta de login inválida.");
+  }
+
+  sessionStorage.setItem(TOKEN_KEY, resposta.token);
+  salvarUsuario(resposta.user);
+  return resposta.user;
 }
 
 export function estaLogado() {
-  return sessionStorage.getItem(CHAVE) !== null;
+  const usuario = obterUsuario();
+  return Boolean(
+    sessionStorage.getItem(TOKEN_KEY)
+    && usuario
+    && typeof usuario === "object"
+    && usuario.id
+    && usuario.role
+  );
+}
+
+export function obterUsuario() {
+  const armazenado = sessionStorage.getItem(USER_KEY);
+  if (!armazenado) return null;
+
+  try {
+    return JSON.parse(armazenado);
+  } catch {
+    sair();
+    return null;
+  }
+}
+
+export function salvarUsuario(usuario) {
+  sessionStorage.setItem(USER_KEY, JSON.stringify(usuario));
+  window.dispatchEvent(new Event("fibra:usuario-atualizado"));
 }
 
 export function sair() {
-  sessionStorage.removeItem(CHAVE);
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
 }
 
 export async function solicitarRecuperacaoSenha(email) {
@@ -30,29 +59,15 @@ export async function solicitarRecuperacaoSenha(email) {
     throw new Error("Por favor, insira um endereço de e-mail válido.");
   }
 
-  const response = await fetch(`${API_URL}/auth/forgot-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: emailNormalizado }),
+  return requisitarApi("/auth/forgot-password", {
+    metodo: "POST",
+    corpo: { email: emailNormalizado },
   });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || "Não foi possível processar a solicitação.");
-  }
-  return data;
 }
 
 export async function redefinirSenha(token, novaSenha) {
-  const response = await fetch(`${API_URL}/auth/reset-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token, novaSenha }),
+  return requisitarApi("/auth/reset-password", {
+    metodo: "POST",
+    corpo: { token, novaSenha },
   });
-
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || "Token inválido ou expirado.");
-  }
-  return data;
 }
