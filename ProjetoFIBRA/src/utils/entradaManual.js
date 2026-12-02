@@ -1,9 +1,29 @@
-import { validarDigitosCNPJ } from "./validadorPlanilha.js";
 import {
   SETORES_FIBRA,
   PORTES_EMPRESA,
   PILARES_FIBRA,
 } from "../data/entradaManual.js";
+
+export function validarDigitosCNPJ(cnpjLimpo) {
+  if (!cnpjLimpo || cnpjLimpo.length !== 14) return false;
+  if (/^(\d)\1{13}$/.test(cnpjLimpo)) return false;
+
+  const calcularDigito = (base, pesos) => {
+    const soma = base
+      .split("")
+      .reduce((acc, num, idx) => acc + Number(num) * pesos[idx], 0);
+    const resto = soma % 11;
+    return resto < 2 ? 0 : 11 - resto;
+  };
+
+  const pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const pesos2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const base12 = cnpjLimpo.slice(0, 12);
+  const dig1 = calcularDigito(base12, pesos1);
+  const dig2 = calcularDigito(base12 + dig1, pesos2);
+
+  return cnpjLimpo === `${base12}${dig1}${dig2}`;
+}
 
 export function limparDigitos(valor) {
   return String(valor ?? "").replace(/\D/g, "");
