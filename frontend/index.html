@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FIBRA | Hub de Inovação</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                F
+            </div>
+
+            <nav>
+                <a href="#"><i data-lucide="layout-grid"></i></a>
+                <a href="#"><i data-lucide="building-2"></i></a>
+                <a href="#" class="active"><i data-lucide="folder"></i></a>
+                <a href="#"><i data-lucide="chart-no-axes-column"></i></a>
+            </nav>
+
+        </aside>
+
+
+        <!-- ÁREA PRINCIPAL -->
+        <main class="main">
+
+            <!-- CABEÇALHO -->
+            <header class="topbar">
+
+                <div class="brand">
+                    <strong>FIBRA</strong>
+                    <span>| Hub de Inovação</span>
+
+                    <div class="divider"></div>
+
+                    <span>Diretório de Empresas</span>
+                </div>
+
+                <div class="top-actions">
+
+                    <button id="searchCompanies" class="search-icon" type="button" aria-label="Pesquisar empresas"><i data-lucide="search" class="i-icons"></i></button>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder=" Buscar por nome ou CNPJ..."
+                        aria-label="Buscar empresas por nome ou CNPJ"
+                    >
+
+                    <button id="settingsButton" class="icon-button" type="button" aria-label="Abrir configurações" title="Configurações"><i data-lucide="settings-2" class="i-icons"></i></button>
+                    <button class="icon-button"><i data-lucide="bell-ring" class="i-icons"></i></button>
+
+                    <div class="user">
+                        <strong id="userName">Não autenticado</strong>
+                        <small id="userRole">Faça login para carregar os dados</small>
+                    </div>
+                    <button id="authAction" class="clear-button" type="button">Entrar</button>
+
+                </div>
+
+            </header>
+
+            <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+                <form method="dialog" class="settings-form">
+                    <div class="settings-header">
+                        <div>
+                            <h1 id="settingsTitle">Configurações</h1>
+                            <p>Personalize a aparência do site.</p>
+                        </div>
+                        <button class="dialog-close" type="submit" aria-label="Fechar configurações">×</button>
+                    </div>
+
+                    <label class="setting-option" for="darkModeToggle">
+                        <span>
+                            <strong>Modo escuro</strong>
+                            <small>Usar cores escuras no site.</small>
+                        </span>
+                        <input id="darkModeToggle" type="checkbox">
+                    </label>
+
+                    <div class="settings-actions">
+                        <button id="settingsLogoutButton" class="settings-logout" type="button" hidden>Sair da conta</button>
+                        <button class="primary-button" type="submit">Concluído</button>
+                    </div>
+                </form>
+            </dialog>
+
+
+            <!-- CONTEÚDO -->
+            <div class="content">
+                <dialog id="loginDialog" class="login-dialog">
+                    <form id="loginForm" class="login-form">
+                        <h1>Entrar na API FIBRA</h1>
+                        <p>Use seu e-mail e senha cadastrados no backend.</p>
+
+                        <label for="loginEmail">E-mail</label>
+                        <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+
+                        <label for="loginPassword">Senha</label>
+                        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+
+                        <p id="loginError" class="login-error" role="alert" hidden></p>
+                        <button id="loginSubmit" class="login-submit" type="submit">Entrar</button>
+                    </form>
+                </dialog>
+
+                <dialog id="companyDialog" class="company-dialog">
+                    <form id="companyForm" class="company-form">
+                        <div class="company-form-header">
+                            <div>
+                                <h1>Cadastrar empresa</h1>
+                                <p>Preencha os dados da empresa. Somente o nome é obrigatório.</p>
+                            </div>
+                            <button id="companyFormClose" class="dialog-close" type="button" aria-label="Fechar cadastro">×</button>
+                        </div>
+
+                        <div class="company-form-grid">
+                            <label class="form-field form-field-wide" for="companyName">
+                                Nome fantasia *
+                                <input id="companyName" name="name" type="text" maxlength="160" required>
+                            </label>
+
+                            <label class="form-field form-field-wide" for="companyLegalName">
+                                Razão social
+                                <input id="companyLegalName" name="legalName" type="text" maxlength="200">
+                            </label>
+
+                            <label class="form-field" for="companyCnpj">
+                                CNPJ
+                                <input id="companyCnpj" name="cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00">
+                            </label>
+
+                            <label class="form-field" for="companyCnae">
+                                CNAE
+                                <input id="companyCnae" name="cnae" type="text" maxlength="20">
+                            </label>
+
+                            <label class="form-field form-field-wide" for="companyCnaeDescription">
+                                Descrição do CNAE
+                                <input id="companyCnaeDescription" name="cnaeDescription" type="text" maxlength="160">
+                            </label>
+
+                            <label class="form-field" for="companyEmail">
+                                E-mail
+                                <input id="companyEmail" name="email" type="email" maxlength="254">
+                            </label>
+
+                            <label class="form-field" for="companyPhone">
+                                Telefone
+                                <input id="companyPhone" name="phone" type="tel" maxlength="20">
+                            </label>
+
+                            <label class="form-field" for="companyResponsible">
+                                Responsável
+                                <input id="companyResponsible" name="responsible" type="text" maxlength="120">
+                            </label>
+
+                            <label class="form-field" for="companySector">
+                                Setor
+                                <input id="companySector" name="sector" type="text" maxlength="100">
+                            </label>
+
+                            <label class="form-field" for="companySize">
+                                Porte
+                                <select id="companySize" name="size">
+                                    <option value="">Selecione</option>
+                                    <option value="mei">MEI</option>
+                                    <option value="micro">Micro</option>
+                                    <option value="pequena">Pequena</option>
+                                    <option value="media">Média</option>
+                                    <option value="grande">Grande</option>
+                                </select>
+                            </label>
+
+                            <label class="form-field" for="companyType">
+                                Tipo de organização
+                                <select id="companyType" name="organizationType">
+                                    <option value="">Selecione</option>
+                                    <option value="empresa">Empresa</option>
+                                    <option value="startup">Startup</option>
+                                    <option value="governo">Governo</option>
+                                    <option value="academia">Academia</option>
+                                    <option value="servicos">Serviços</option>
+                                </select>
+                            </label>
+
+                            <label class="form-field" for="companyUnion">
+                                Sindicato
+                                <input id="companyUnion" name="unionName" type="text" maxlength="120">
+                            </label>
+
+                            <label class="form-field" for="companyEmployeeCount">
+                                Número de funcionários
+                                <input id="companyEmployeeCount" name="employeeCount" type="number" min="0" step="1">
+                            </label>
+
+                            <label class="form-field" for="companyRegistrationStatus">
+                                Situação cadastral
+                                <input id="companyRegistrationStatus" name="registrationStatus" type="text" maxlength="30">
+                            </label>
+
+                            <label class="form-field" for="companyPotential">
+                                Potencial
+                                <select id="companyPotential" name="potential">
+                                    <option value="">Padrão</option>
+                                    <option value="baixo">Baixo</option>
+                                    <option value="medio">Médio</option>
+                                    <option value="alto">Alto</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <p id="companyFormError" class="company-form-error" role="alert" hidden></p>
+                        <div class="company-form-actions">
+                            <button id="companyFormCancel" class="clear-button" type="button">Cancelar</button>
+                            <button id="companyFormSubmit" class="primary-button" type="submit">Cadastrar empresa</button>
+                        </div>
+                    </form>
+                </dialog>
+
+                <p id="apiStatus" class="api-status" role="status" aria-live="polite"></p>
+
+                <!-- FILTROS -->
+                <section class="filters">
+
+                    <select>
+                        <option>Setor: Todos</option>
+                        <option>Metalurgia</option>
+                        <option>Alimentos</option>
+                        <option>Construção</option>
+                        <option>Química</option>
+                    </select>
+
+                    <select>
+                        <option>Porte: Todos</option>
+                        <option>Grande</option>
+                        <option>Médio</option>
+                        <option>Pequeno</option>
+                    </select>
+
+                    <select>
+                        <option>Pilar: Todos</option>
+                        <option>Inovação</option>
+                        <option>Indústria</option>
+                    </select>
+
+                    <div class="score-filter">
+                        <span>Score:</span>
+                        <strong>0 - 100</strong>
+                        <div class="score-line"></div>
+                    </div>
+
+                    <button id="atualizarEmpresas" class="clear-button">
+                        Atualizar Empresas
+                    </button>
+
+                    <button id="cadastrarEmpresa" class="primary-button" type="button" hidden>
+                        Cadastrar empresa
+                    </button>
+
+                    <button class="clear-button">
+                        Limpar Filtros
+                    </button>
+
+                </section>
+
+
+                <!-- TABELA -->
+                <section class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Razão Social</th>
+                                <th>Setor</th>
+                                <th>Porte</th>
+                                <th>Score Hub</th>
+                                <th>Última Interação</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="empresas">
+                        </tbody>
+
+                    </table>
+
+
+                    <!-- RODAPÉ DA TABELA -->
+                    <div class="table-footer">
+
+                        <span>
+                            Exibindo <strong id="contador">0</strong> empresas
+                        </span>
+
+                        <div class="pagination">
+                            <button>‹</button>
+                            <button class="selected">1</button>
+                            <button>›</button>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>lucide.createIcons();</script>
+    <script src="script.js"></script>
+</body>
+
+</html>
