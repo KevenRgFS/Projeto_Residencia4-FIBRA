@@ -281,12 +281,15 @@ test("Relatório de evento: deve rejeitar lista vazia de participantes e e-mail 
       idEvento: "1",
       nomeEdicao: "Evento 1",
       data: "2026-12-01",
+      horario: "10:00",
+      local: "Sede FIBRA",
       responsavelRegistro: "Lucas",
       participantes: [
         {
           cnpj: CNPJ_VALIDO,
           nome: "Pessoa",
           email: "errado@",
+          telefone: "(61) 99999-1234",
           situacao: "ausente",
         },
       ],
@@ -295,4 +298,107 @@ test("Relatório de evento: deve rejeitar lista vazia de participantes e e-mail 
   );
   assert.equal(emailInvalido.valido, false);
   assert.ok(emailInvalido.erros.some((e) => e.includes("Linha 1") && e.includes("e-mail")));
+});
+
+test("Obrigatoriedade Empresa: deve bloquear envio com apenas Identificação e aceitar quando os 15 obrigatórios estiverem preenchidos", () => {
+  const apenasIdentificacao = validarEmpresaManual({
+    nomeEmpresa: "Empresa Parcial",
+    razaoSocial: "Empresa Parcial Ltda",
+    cnpj: CNPJ_VALIDO,
+    setor: "Construção Civil",
+  });
+
+  assert.equal(apenasIdentificacao.valido, false);
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("CEP")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Região Administrativa")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Endereço")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Responsável")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Telefone")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("E-mail")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Origem")));
+
+  // Sem os 4 opcionais (cnae, contatoEmpresa, numFuncionarios, nivelMaturidade) deve passar
+  const semOpcionais = validarEmpresaManual({
+    nomeEmpresa: "Empresa Completa",
+    razaoSocial: "Empresa Completa Ltda",
+    cnpj: CNPJ_VALIDO,
+    cnae: "",
+    setor: "Construção Civil",
+    cep: "70040-010",
+    regiaoAdministrativa: "Plano Piloto",
+    endereco: "SBS Quadra 1",
+    contatoEmpresa: "",
+    responsavel: "João Souza",
+    telefone: "(61) 99999-1234",
+    email: "contato@empresa.com.br",
+    porte: "media",
+    numFuncionarios: "",
+    tipo: "Industria",
+    nivelMaturidade: "",
+    dataCadastro: "2026-12-02",
+    origemCadastro: "Evento",
+    status: "Ativa",
+  });
+  assert.equal(semOpcionais.valido, true);
+  assert.deepEqual(semOpcionais.erros, []);
+});
+
+test("Obrigatoriedade Relatório: deve exigir horário, local e e-mail/telefone do participante, deixando cargo opcional", () => {
+  const empresas = [
+    { id_empresa: 1, nome_empresa: "Empresa A", cnpj: CNPJ_VALIDO_LIMPO },
+  ];
+
+  const faltandoCampos = validarRelatorioEventoManual(
+    {
+      idEvento: "1",
+      nomeEdicao: "Evento 1",
+      data: "2026-12-02",
+      horario: "",
+      local: "",
+      formato: "PRESENCIAL",
+      responsavelRegistro: "Lucas",
+      participantes: [
+        {
+          cnpj: CNPJ_VALIDO,
+          nome: "Ana",
+          cargo: "",
+          email: "",
+          telefone: "",
+          situacao: "presente",
+        },
+      ],
+    },
+    empresas
+  );
+
+  assert.equal(faltandoCampos.valido, false);
+  assert.ok(faltandoCampos.erros.some((e) => e.includes("Horário")));
+  assert.ok(faltandoCampos.erros.some((e) => e.includes("Local")));
+  assert.ok(faltandoCampos.erros.some((e) => e.includes("Linha 1") && e.includes("E-mail")));
+  assert.ok(faltandoCampos.erros.some((e) => e.includes("Linha 1") && e.includes("Telefone")));
+
+  const semCargo = validarRelatorioEventoManual(
+    {
+      idEvento: "1",
+      nomeEdicao: "Evento 1",
+      data: "2026-12-02",
+      horario: "14:00",
+      local: "Auditório FIBRA",
+      formato: "PRESENCIAL",
+      responsavelRegistro: "Lucas",
+      participantes: [
+        {
+          cnpj: CNPJ_VALIDO,
+          nome: "Ana",
+          cargo: "",
+          email: "ana@empresa.com.br",
+          telefone: "(61) 99999-1234",
+          situacao: "presente",
+        },
+      ],
+    },
+    empresas
+  );
+  assert.equal(semCargo.valido, true);
+  assert.deepEqual(semCargo.erros, []);
 });
