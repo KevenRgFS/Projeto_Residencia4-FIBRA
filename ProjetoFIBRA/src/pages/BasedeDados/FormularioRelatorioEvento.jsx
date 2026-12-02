@@ -74,8 +74,13 @@ export function FormularioRelatorioEvento({
           </label>
 
           <label>
-            Data *
+            Data de início *
             <input type="date" required {...campo("data")} />
+          </label>
+
+          <label>
+            Data de fim (opcional)
+            <input type="date" {...campo("dataFim")} />
           </label>
 
           <label>

@@ -2,6 +2,7 @@ import {
   SETORES_FIBRA,
   PORTES_EMPRESA,
   TIPOS_EMPRESA,
+  POTENCIAIS_EMPRESA,
   NIVEIS_MATURIDADE,
   ORIGENS_CADASTRO,
   STATUS_EMPRESA,
@@ -18,6 +19,7 @@ const MASCARAS = {
   cnae: formatarCNAE,
   cep: formatarCEP,
   telefone: formatarTelefone,
+  contatoEmpresa: formatarTelefone,
 };
 
 export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
@@ -71,6 +73,14 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
+            Matriz ou Filial *
+            <select required {...campo("ehMatriz")}>
+              <option value="sim">Matriz</option>
+              <option value="nao">Filial</option>
+            </select>
+          </label>
+
+          <label>
             CNAE (opcional)
             <input
               type="text"
@@ -79,7 +89,26 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
             />
           </label>
 
-          <label className="campo-largo">
+          <label>
+            Descrição do CNAE (opcional)
+            <input
+              type="text"
+              placeholder="Ex.: Construção de edifícios"
+              {...campo("cnaeDescricao")}
+            />
+          </label>
+
+          <label>
+            ID HubSpot (opcional)
+            <input
+              type="number"
+              min="1"
+              placeholder="0"
+              {...campo("idHubspot")}
+            />
+          </label>
+
+          <label>
             Setor da indústria (FIBRA) *
             <select required {...campo("setor")}>
               <option value="">Selecione um dos 10 setores da FIBRA</option>
@@ -100,29 +129,27 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
       </fieldset>
 
       <fieldset className="secao-manual">
-        <legend>Localização</legend>
+        <legend>Localização (opcional)</legend>
         <div className="classificacao-grade">
           <label>
-            CEP *
-            <input type="text" placeholder="00000-000" required {...campo("cep")} />
+            CEP (opcional)
+            <input type="text" placeholder="00000-000" {...campo("cep")} />
           </label>
 
           <label>
-            Região Administrativa *
+            Região Administrativa (opcional)
             <input
               type="text"
               placeholder="Ex.: Taguatinga, Plano Piloto, SIA..."
-              required
               {...campo("regiaoAdministrativa")}
             />
           </label>
 
           <label className="campo-largo">
-            Endereço *
+            Endereço (opcional)
             <input
               type="text"
               placeholder="Logradouro, número, complemento"
-              required
               {...campo("endereco")}
             />
           </label>
@@ -132,15 +159,6 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
       <fieldset className="secao-manual">
         <legend>Contato</legend>
         <div className="classificacao-grade">
-          <label>
-            Contato na empresa (opcional)
-            <input
-              type="text"
-              placeholder="Nome do ponto focal"
-              {...campo("contatoEmpresa")}
-            />
-          </label>
-
           <label>
             Responsável pela empresa *
             <input
@@ -158,6 +176,15 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
               placeholder="(00) 00000-0000"
               required
               {...campo("telefone")}
+            />
+          </label>
+
+          <label>
+            Contato / WhatsApp (opcional)
+            <input
+              type="tel"
+              placeholder="(00) 00000-0000"
+              {...campo("contatoEmpresa")}
             />
           </label>
 
@@ -188,6 +215,17 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
+            Tipo *
+            <select required {...campo("tipo")}>
+              {TIPOS_EMPRESA.map((tipo) => (
+                <option key={tipo.valor} value={tipo.valor}>
+                  {tipo.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
             Número de funcionários (opcional)
             <input
               type="number"
@@ -198,13 +236,10 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
           </label>
 
           <label>
-            Tipo *
-            <select required {...campo("tipo")}>
-              {TIPOS_EMPRESA.map((tipo) => (
-                <option key={tipo.valor} value={tipo.valor}>
-                  {tipo.rotulo}
-                </option>
-              ))}
+            Liderança feminina *
+            <select required {...campo("lideracaFeminina")}>
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
             </select>
           </label>
         </div>
@@ -213,6 +248,17 @@ export function FormularioEmpresa({ valores, onChange, onSubmit, salvando }) {
       <fieldset className="secao-manual">
         <legend>Engajamento</legend>
         <div className="classificacao-grade">
+          <label>
+            Potencial *
+            <select required {...campo("potencial")}>
+              {POTENCIAIS_EMPRESA.map((pot) => (
+                <option key={pot.valor} value={pot.valor}>
+                  {pot.rotulo}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <label>
             Nível de maturidade (opcional)
             <select {...campo("nivelMaturidade")}>

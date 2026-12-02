@@ -60,6 +60,7 @@ export const SETORES_FIBRA = [
 ];
 
 export const PORTES_EMPRESA = [
+  { valor: "mei", rotulo: "Microempreendedor (MEI)", valorBanco: "Microempreendedor" },
   { valor: "micro", rotulo: "Micro", valorBanco: "Microempresa" },
   { valor: "pequena", rotulo: "Pequena", valorBanco: "Pequeno porte" },
   { valor: "media", rotulo: "Média", valorBanco: "Medio porte" },
@@ -68,20 +69,29 @@ export const PORTES_EMPRESA = [
 
 export const TIPOS_EMPRESA = [
   { valor: "Industria", rotulo: "Indústria" },
+  { valor: "Servico", rotulo: "Serviço" },
+  { valor: "Comercio", rotulo: "Comércio" },
   { valor: "Startup", rotulo: "Startup" },
   { valor: "Governo", rotulo: "Governo" },
   { valor: "Academia", rotulo: "Academia" },
+  { valor: "Outros", rotulo: "Outros" },
+];
+
+export const POTENCIAIS_EMPRESA = [
+  { valor: "baixo", rotulo: "Baixo" },
+  { valor: "medio", rotulo: "Médio" },
+  { valor: "alto", rotulo: "Alto" },
 ];
 
 export const NIVEIS_MATURIDADE = [
-  "Inicial",
-  "Básico",
+  "Iniciante",
   "Intermediário",
   "Avançado",
-  "Líder",
 ];
 
 export const ORIGENS_CADASTRO = [
+  "Entrada Manual",
+  "Planilha FIBRA",
   "Evento",
   "Indicação",
   "Visita técnica",
@@ -146,14 +156,17 @@ export const SITUACOES_PARTICIPANTE = [
 
 export function criarEstadoInicialEmpresa() {
   return {
+    idHubspot: "",
     nomeEmpresa: "",
     razaoSocial: "",
     cnpj: "",
+    ehMatriz: "sim",
     cnae: "",
+    cnaeDescricao: "",
     setor: "",
     cep: "",
-    endereco: "",
     regiaoAdministrativa: "",
+    endereco: "",
     contatoEmpresa: "",
     responsavel: "",
     telefone: "",
@@ -161,9 +174,11 @@ export function criarEstadoInicialEmpresa() {
     porte: "pequena",
     numFuncionarios: "",
     tipo: "Industria",
+    potencial: "medio",
+    lideracaFeminina: "nao",
     nivelMaturidade: "",
     dataCadastro: new Date().toISOString().slice(0, 10),
-    origemCadastro: "",
+    origemCadastro: "Entrada Manual",
     status: "Ativa",
   };
 }
@@ -192,10 +207,12 @@ export function criarParticipanteVazio() {
 }
 
 export function criarEstadoInicialRelatorioEvento() {
+  const hoje = new Date().toISOString().slice(0, 10);
   return {
     idEvento: "",
     nomeEdicao: "",
-    data: new Date().toISOString().slice(0, 10),
+    data: hoje,
+    dataFim: hoje,
     horario: "",
     local: "",
     formato: "PRESENCIAL",

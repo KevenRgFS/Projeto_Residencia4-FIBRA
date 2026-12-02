@@ -98,15 +98,15 @@ export function validarEmpresaManual(form) {
   const razao = String(form?.razaoSocial ?? "").trim();
   const cnpjLimpo = limparDigitos(form?.cnpj);
   const setor = String(form?.setor ?? "").trim();
-  const cepLimpo = limparDigitos(form?.cep);
-  const regiao = String(form?.regiaoAdministrativa ?? "").trim();
-  const endereco = String(form?.endereco ?? "").trim();
   const responsavel = String(form?.responsavel ?? "").trim();
   const telefoneDigitos = limparDigitos(form?.telefone);
+  const contatoDigitos = limparDigitos(form?.contatoEmpresa);
+  const cepLimpo = limparDigitos(form?.cep);
   const cnaeLimpo = limparDigitos(form?.cnae);
   const email = String(form?.email ?? "").trim();
   const porte = String(form?.porte ?? "").trim();
   const tipo = String(form?.tipo ?? "").trim();
+  const potencial = String(form?.potencial ?? "").trim();
   const dataCadastro = String(form?.dataCadastro ?? "").trim();
   const origemCadastro = String(form?.origemCadastro ?? "").trim();
   const status = String(form?.status ?? "").trim();
@@ -120,19 +120,18 @@ export function validarEmpresaManual(form) {
   }
   if (!setor) erros.push("Selecione o Setor da indústria.");
 
-  if (!cepLimpo) {
-    erros.push("Informe o CEP.");
-  } else if (cepLimpo.length !== 8) {
-    erros.push("O CEP deve conter 8 dígitos.");
-  }
-  if (!regiao) erros.push("Informe a Região Administrativa.");
-  if (!endereco) erros.push("Informe o Endereço.");
-
   if (!responsavel) erros.push("Informe o Responsável pela empresa.");
   if (!telefoneDigitos) {
     erros.push("Informe o Telefone da empresa.");
   } else if (telefoneDigitos.length !== 10 && telefoneDigitos.length !== 11) {
     erros.push("O Telefone deve conter 10 ou 11 dígitos (com DDD).");
+  }
+  if (
+    contatoDigitos.length > 0 &&
+    contatoDigitos.length !== 10 &&
+    contatoDigitos.length !== 11
+  ) {
+    erros.push("O Contato/WhatsApp da empresa deve conter 10 ou 11 dígitos (com DDD).");
   }
   if (!email) {
     erros.push("Informe o E-mail da empresa.");
@@ -142,12 +141,28 @@ export function validarEmpresaManual(form) {
 
   if (!porte) erros.push("Selecione o Porte da empresa.");
   if (!tipo) erros.push("Selecione o Tipo da empresa.");
+  if (!potencial) erros.push("Selecione o Potencial da empresa.");
   if (!dataCadastro) erros.push("Informe a Data do cadastro.");
   if (!origemCadastro) erros.push("Selecione a Origem do cadastro.");
   if (!status) erros.push("Selecione o Status da empresa.");
 
+  if (cepLimpo && cepLimpo.length !== 8) {
+    erros.push("O CEP deve conter 8 dígitos.");
+  }
+
   if (cnaeLimpo && cnaeLimpo.length !== 7) {
     erros.push("O CNAE deve conter 7 dígitos (0000-0/00).");
+  }
+
+  if (
+    form?.idHubspot !== "" &&
+    form?.idHubspot !== undefined &&
+    form?.idHubspot !== null
+  ) {
+    const idHub = Number(form.idHubspot);
+    if (!Number.isInteger(idHub) || idHub <= 0) {
+      erros.push("O ID HubSpot deve ser um número inteiro positivo.");
+    }
   }
 
   if (
@@ -175,7 +190,12 @@ export function montarPayloadEmpresa(form) {
   const nomeEmpresa = String(form.nomeEmpresa ?? "").trim();
   const razaoSocial = String(form.razaoSocial ?? "").trim();
   const cnpjLimpo = limparDigitos(form.cnpj).slice(0, 14);
-  const cepLimpo = limparDigitos(form.cep).slice(0, 8);
+  const idHubspotNum =
+    form.idHubspot === "" ||
+    form.idHubspot === undefined ||
+    form.idHubspot === null
+      ? null
+      : Number(form.idHubspot);
   const numFunc =
     form.numFuncionarios === "" ||
     form.numFuncionarios === undefined ||
@@ -184,27 +204,32 @@ export function montarPayloadEmpresa(form) {
       : Number(form.numFuncionarios);
 
   const empresa = {
+    id_hubspot: Number.isInteger(idHubspotNum) ? idHubspotNum : null,
     nome_empresa: nomeEmpresa,
     razao_empresa: razaoSocial || nomeEmpresa,
     cnpj: cnpjLimpo,
-    cnae: String(form.cnae ?? "").trim().slice(0, 20) || null,
+    eh_matriz: form.ehMatriz !== false && form.ehMatriz !== "nao",
+    cnae: String(form.cnae ?? "").trim().slice(0, 10) || null,
+    cnae_descricao: String(form.cnaeDescricao ?? "").trim() || null,
     setor: setorEncontrado ? setorEncontrado.valor : String(form.setor ?? "").trim(),
     sindicato: setorEncontrado ? setorEncontrado.sindicato : null,
-    contato_empresa: String(form.contatoEmpresa ?? "").trim() || null,
+    contato_empresa: limparDigitos(form.contatoEmpresa) || null,
     responsavel: String(form.responsavel ?? "").trim().slice(0, 120) || null,
-    telefone: String(form.telefone ?? "").trim().slice(0, 20) || null,
+    telefone: limparDigitos(form.telefone).slice(0, 20) || null,
     email: String(form.email ?? "").trim().slice(0, 254) || null,
     porte: porteEncontrado ? porteEncontrado.valorBanco : "Pequeno porte",
     num_funcionarios: Number.isFinite(numFunc) ? numFunc : null,
     tipo: form.tipo || "Industria",
-    lideraca_feminina: false,
+    potencial: String(form.potencial || "medio").slice(0, 10),
+    lideraca_feminina:
+      form.lideracaFeminina === true || form.lideracaFeminina === "sim",
     nivel_maturidade: String(form.nivelMaturidade ?? "").trim() || null,
     data_cadastro: form.dataCadastro || new Date().toISOString().slice(0, 10),
-    origem_cadastro: String(form.origemCadastro ?? "").trim() || null,
+    origem_cadastro: String(form.origemCadastro ?? "").trim() || "Entrada Manual",
     situacao_cadastral: form.status || "Ativa",
-    potencial: "medio",
   };
 
+  const cepLimpo = limparDigitos(form.cep).slice(0, 8);
   const logradouro = String(form.endereco ?? "").trim() || null;
   const regiaoAdministrativa =
     String(form.regiaoAdministrativa ?? "").trim() || null;
@@ -265,7 +290,14 @@ export function validarRelatorioEventoManual(form, empresas) {
     erros.push("Informe o Nome e edição do evento.");
   }
   if (!String(form?.data ?? "").trim()) {
-    erros.push("Informe a Data do evento.");
+    erros.push("Informe a Data de início do evento.");
+  }
+  if (
+    String(form?.data ?? "").trim() &&
+    String(form?.dataFim ?? "").trim() &&
+    form.dataFim < form.data
+  ) {
+    erros.push("A Data de fim não pode ser anterior à Data de início.");
   }
   if (!String(form?.horario ?? "").trim()) {
     erros.push("Informe o Horário do evento.");
@@ -338,7 +370,7 @@ export function montarPayloadRelatorioEvento(form, tiposEvento, empresas) {
       "evento",
     edicao: String(form.nomeEdicao ?? "").trim(),
     data_inicio: form.data,
-    data_fim: form.data,
+    data_fim: String(form.dataFim ?? "").trim() || form.data,
     horario: String(form.horario ?? "").trim() || null,
     local: String(form.local ?? "").trim() || null,
     formato: String(form.formato || tipoSelecionado?.formato || "PRESENCIAL").toUpperCase(),
@@ -355,7 +387,7 @@ export function montarPayloadRelatorioEvento(form, tiposEvento, empresas) {
       nome_participante: String(p.nome ?? "").trim(),
       cargo: String(p.cargo ?? "").trim() || null,
       email: String(p.email ?? "").trim() || null,
-      telefone: String(p.telefone ?? "").trim() || null,
+      telefone: limparDigitos(p.telefone) || null,
       status: p.situacao || "inscrito",
     };
   });

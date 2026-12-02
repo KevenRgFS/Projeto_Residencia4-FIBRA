@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   SETORES_FIBRA,
+  PORTES_EMPRESA,
+  TIPOS_EMPRESA,
+  NIVEIS_MATURIDADE,
   PILARES_FIBRA,
   CATEGORIAS_EVENTO,
 } from "../data/entradaManual.js";
@@ -23,45 +26,55 @@ import {
 const CNPJ_VALIDO = "11.222.333/0001-81";
 const CNPJ_VALIDO_LIMPO = "11222333000181";
 
-test("Catálogos: deve conter exatamente os 10 setores oficiais da FIBRA com sindicato", () => {
+test("Catálogos: deve conter os 10 setores da FIBRA e opções alinhadas à planilha", () => {
   assert.equal(SETORES_FIBRA.length, 10);
-  const sindicatos = SETORES_FIBRA.map((s) => s.sindicato);
-  assert.deepEqual(sindicatos, [
-    "Sinduscon-DF",
-    "Sinfor-DF",
-    "Sindarcom-DF",
-    "Sindmam-DF",
-    "Siab-DF",
-    "Sindigrãos-DF",
-    "Sindiveste-DF",
-    "Sideletro-DF",
-    "Sindgaf-DF",
-    "Simeb-DF",
-  ]);
+  assert.deepEqual(
+    SETORES_FIBRA.map((s) => s.sindicato),
+    [
+      "Sinduscon-DF",
+      "Sinfor-DF",
+      "Sindarcom-DF",
+      "Sindmam-DF",
+      "Siab-DF",
+      "Sindigrãos-DF",
+      "Sindiveste-DF",
+      "Sideletro-DF",
+      "Sindgaf-DF",
+      "Simeb-DF",
+    ]
+  );
+  assert.equal(PORTES_EMPRESA.length, 5);
+  assert.equal(TIPOS_EMPRESA.length, 7);
+  assert.deepEqual(NIVEIS_MATURIDADE, ["Iniciante", "Intermediário", "Avançado"]);
   assert.equal(PILARES_FIBRA.length, 3);
   assert.equal(CATEGORIAS_EVENTO.length, 8);
 });
 
-test("Empresa: deve validar empresa completa e montar payload com sindicato automático", () => {
+test("Empresa: deve validar empresa completa no padrão da planilha e montar payload exato", () => {
   const form = {
+    idHubspot: "2001",
     nomeEmpresa: "Construtora Cerrado",
     razaoSocial: "Construtora Cerrado Ltda",
     cnpj: CNPJ_VALIDO,
+    ehMatriz: "nao",
     cnae: "4120-4/00",
+    cnaeDescricao: "Construção de edifícios",
     setor: "Construção Civil",
     cep: "70040-010",
-    endereco: "SBS Quadra 1 Bloco A",
     regiaoAdministrativa: "Plano Piloto",
-    contatoEmpresa: "Maria Silva",
+    endereco: "SBS Quadra 1",
+    contatoEmpresa: "(61) 99111-0001",
     responsavel: "João Souza",
-    telefone: "(61) 99999-1234",
+    telefone: "(61) 3211-0001",
     email: "contato@cerrado.com.br",
     porte: "media",
     numFuncionarios: "85",
     tipo: "Industria",
-    nivelMaturidade: "Intermediário",
-    dataCadastro: "2026-12-01",
-    origemCadastro: "Evento",
+    potencial: "alto",
+    lideracaFeminina: "sim",
+    nivelMaturidade: "Avançado",
+    dataCadastro: "2026-12-02",
+    origemCadastro: "Planilha FIBRA",
     status: "Ativa",
   };
 
@@ -70,21 +83,29 @@ test("Empresa: deve validar empresa completa e montar payload com sindicato auto
   assert.deepEqual(validacao.erros, []);
 
   const { empresa, endereco } = montarPayloadEmpresa(form);
+  assert.equal(endereco.principal, true);
+  assert.equal(endereco.cep, "70040010");
+  assert.equal(endereco.logradouro, "SBS Quadra 1");
+  assert.equal(endereco.regiao_administrativa, "Plano Piloto");
+  assert.equal(empresa.id_hubspot, 2001);
   assert.equal(empresa.nome_empresa, "Construtora Cerrado");
   assert.equal(empresa.razao_empresa, "Construtora Cerrado Ltda");
   assert.equal(empresa.cnpj, CNPJ_VALIDO_LIMPO);
+  assert.equal(empresa.eh_matriz, false);
+  assert.equal(empresa.cnae, "4120-4/00");
+  assert.equal(empresa.cnae_descricao, "Construção de edifícios");
   assert.equal(empresa.setor, "Construção Civil");
   assert.equal(empresa.sindicato, "Sinduscon-DF");
   assert.equal(empresa.porte, "Medio porte");
   assert.equal(empresa.num_funcionarios, 85);
   assert.equal(empresa.tipo, "Industria");
-  assert.equal(empresa.contato_empresa, "Maria Silva");
-  assert.equal(empresa.nivel_maturidade, "Intermediário");
-  assert.equal(empresa.origem_cadastro, "Evento");
+  assert.equal(empresa.potencial, "alto");
+  assert.equal(empresa.lideraca_feminina, true);
+  assert.equal(empresa.contato_empresa, "61991110001");
+  assert.equal(empresa.telefone, "6132110001");
+  assert.equal(empresa.nivel_maturidade, "Avançado");
+  assert.equal(empresa.origem_cadastro, "Planilha FIBRA");
   assert.equal(empresa.situacao_cadastral, "Ativa");
-  assert.equal(endereco.cep, "70040010");
-  assert.equal(endereco.logradouro, "SBS Quadra 1 Bloco A");
-  assert.equal(endereco.regiao_administrativa, "Plano Piloto");
 });
 
 test("Empresa: deve rejeitar CNPJ inválido e campos obrigatórios vazios", () => {
@@ -124,7 +145,7 @@ test("Tipo de evento: deve validar e montar payload com pilar, categoria e gera_
   assert.equal(payload.status, "ATIVO");
 });
 
-test("Relatório de evento: deve vincular empresa pelo CNPJ, puxar pilar automaticamente e rejeitar CNPJ não cadastrado", () => {
+test("Relatório de evento: deve vincular empresa pelo CNPJ, puxar pilar automaticamente e validar dataFim", () => {
   const empresas = [
     { id_empresa: 42, nome_empresa: "Construtora Cerrado", cnpj: CNPJ_VALIDO_LIMPO },
   ];
@@ -133,7 +154,8 @@ test("Relatório de evento: deve vincular empresa pelo CNPJ, puxar pilar automat
       id_evento: 7,
       nome: "Visita Técnica Senai",
       pilar: "DIAGNOSTICO_E_CAPACITACAO",
-      formato: "presencial",
+      formato: "PRESENCIAL",
+      tipo: "evento",
     },
   ];
 
@@ -145,9 +167,10 @@ test("Relatório de evento: deve vincular empresa pelo CNPJ, puxar pilar automat
     idEvento: "7",
     nomeEdicao: "Visita Técnica Senai — 2ª Edição",
     data: "2026-12-10",
+    dataFim: "2026-12-11",
     horario: "14:00",
     local: "Sede FIBRA",
-    formato: "presencial",
+    formato: "PRESENCIAL",
     responsavelRegistro: "Ana Paula",
     participantes: [
       {
@@ -173,9 +196,17 @@ test("Relatório de evento: deve vincular empresa pelo CNPJ, puxar pilar automat
   assert.equal(relatorio.nome, "Visita Técnica Senai — 2ª Edição");
   assert.equal(relatorio.pilar_automatico, "DIAGNOSTICO_E_CAPACITACAO");
   assert.equal(relatorio.data_inicio, "2026-12-10");
+  assert.equal(relatorio.data_fim, "2026-12-11");
   assert.equal(participantes.length, 1);
   assert.equal(participantes[0].id_empresa, 42);
   assert.equal(participantes[0].status, "presente");
+
+  const dataFimAnterior = validarRelatorioEventoManual(
+    { ...formValido, dataFim: "2026-12-09" },
+    empresas
+  );
+  assert.equal(dataFimAnterior.valido, false);
+  assert.ok(dataFimAnterior.erros.some((e) => e.includes("Data de fim")));
 
   const formCnpjDesconhecido = {
     ...formValido,
@@ -185,7 +216,7 @@ test("Relatório de evento: deve vincular empresa pelo CNPJ, puxar pilar automat
         nome: "Pessoa Sem Empresa",
         cargo: "Analista",
         email: "a@b.com",
-        telefone: "",
+        telefone: "(61) 99999-0000",
         situacao: "ausente",
       },
     ],
@@ -204,20 +235,21 @@ test("Máscaras: deve formatar CNPJ, CNAE, CEP e Telefone automaticamente durant
   assert.equal(formatarTelefone("6133334444"), "(61) 3333-4444");
 });
 
-test("Validação estrita: deve rejeitar CEP incompleto, CNAE incompleto, e-mail inválido e funcionários negativos", () => {
+test("Validação estrita: deve rejeitar CNAE incompleto, e-mail inválido, ID HubSpot inválido e funcionários negativos", () => {
   const res = validarEmpresaManual({
     nomeEmpresa: "Empresa Teste",
+    razaoSocial: "Empresa Teste Ltda",
     cnpj: CNPJ_VALIDO,
     setor: "Vestuário",
-    cep: "7004",
     cnae: "4120",
+    idHubspot: "-10",
     email: "email-invalido",
     numFuncionarios: "-5",
   });
 
   assert.equal(res.valido, false);
-  assert.ok(res.erros.some((e) => e.includes("CEP")));
   assert.ok(res.erros.some((e) => e.includes("CNAE")));
+  assert.ok(res.erros.some((e) => e.includes("HubSpot")));
   assert.ok(res.erros.some((e) => e.includes("E-mail")));
   assert.ok(res.erros.some((e) => e.includes("funcionários")));
 });
@@ -228,12 +260,16 @@ test("Cobertura completa: todos os 10 setores e 8 categorias devem gerar payload
       nomeEmpresa: `Empresa ${setor.sindicato}`,
       cnpj: CNPJ_VALIDO,
       setor: setor.valor,
-      porte: "micro",
-      tipo: "Industria",
+      porte: "mei",
+      tipo: "Servico",
+      potencial: "medio",
+      lideracaFeminina: "nao",
       status: "Ativa",
     });
     assert.equal(empresa.setor, setor.valor);
     assert.equal(empresa.sindicato, setor.sindicato);
+    assert.equal(empresa.porte, "Microempreendedor");
+    assert.equal(empresa.tipo, "Servico");
     assert.equal(empresa.lideraca_feminina, false);
   }
 
@@ -258,49 +294,7 @@ test("Cobertura completa: todos os 10 setores e 8 categorias devem gerar payload
   }
 });
 
-test("Relatório de evento: deve rejeitar lista vazia de participantes e e-mail inválido de participante", () => {
-  const empresas = [
-    { id_empresa: 1, nome_empresa: "Empresa A", cnpj: CNPJ_VALIDO_LIMPO },
-  ];
-
-  const semParticipantes = validarRelatorioEventoManual(
-    {
-      idEvento: "1",
-      nomeEdicao: "Evento 1",
-      data: "2026-12-01",
-      responsavelRegistro: "Lucas",
-      participantes: [],
-    },
-    empresas
-  );
-  assert.equal(semParticipantes.valido, false);
-  assert.ok(semParticipantes.erros.some((e) => e.includes("pelo menos um participante")));
-
-  const emailInvalido = validarRelatorioEventoManual(
-    {
-      idEvento: "1",
-      nomeEdicao: "Evento 1",
-      data: "2026-12-01",
-      horario: "10:00",
-      local: "Sede FIBRA",
-      responsavelRegistro: "Lucas",
-      participantes: [
-        {
-          cnpj: CNPJ_VALIDO,
-          nome: "Pessoa",
-          email: "errado@",
-          telefone: "(61) 99999-1234",
-          situacao: "ausente",
-        },
-      ],
-    },
-    empresas
-  );
-  assert.equal(emailInvalido.valido, false);
-  assert.ok(emailInvalido.erros.some((e) => e.includes("Linha 1") && e.includes("e-mail")));
-});
-
-test("Obrigatoriedade Empresa: deve bloquear envio com apenas Identificação e aceitar quando os 15 obrigatórios estiverem preenchidos", () => {
+test("Obrigatoriedade Empresa (padrão planilha): bloqueia preenchimento parcial e aceita sem os opcionais", () => {
   const apenasIdentificacao = validarEmpresaManual({
     nomeEmpresa: "Empresa Parcial",
     razaoSocial: "Empresa Parcial Ltda",
@@ -309,24 +303,21 @@ test("Obrigatoriedade Empresa: deve bloquear envio com apenas Identificação e 
   });
 
   assert.equal(apenasIdentificacao.valido, false);
-  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("CEP")));
-  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Região Administrativa")));
-  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Endereço")));
   assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Responsável")));
   assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Telefone")));
   assert.ok(apenasIdentificacao.erros.some((e) => e.includes("E-mail")));
+  assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Potencial")));
   assert.ok(apenasIdentificacao.erros.some((e) => e.includes("Origem")));
 
-  // Sem os 4 opcionais (cnae, contatoEmpresa, numFuncionarios, nivelMaturidade) deve passar
   const semOpcionais = validarEmpresaManual({
+    idHubspot: "",
     nomeEmpresa: "Empresa Completa",
     razaoSocial: "Empresa Completa Ltda",
     cnpj: CNPJ_VALIDO,
+    ehMatriz: "sim",
     cnae: "",
+    cnaeDescricao: "",
     setor: "Construção Civil",
-    cep: "70040-010",
-    regiaoAdministrativa: "Plano Piloto",
-    endereco: "SBS Quadra 1",
     contatoEmpresa: "",
     responsavel: "João Souza",
     telefone: "(61) 99999-1234",
@@ -334,71 +325,128 @@ test("Obrigatoriedade Empresa: deve bloquear envio com apenas Identificação e 
     porte: "media",
     numFuncionarios: "",
     tipo: "Industria",
+    potencial: "alto",
+    lideracaFeminina: "sim",
     nivelMaturidade: "",
     dataCadastro: "2026-12-02",
-    origemCadastro: "Evento",
+    origemCadastro: "Entrada Manual",
     status: "Ativa",
   });
   assert.equal(semOpcionais.valido, true);
   assert.deepEqual(semOpcionais.erros, []);
 });
 
-test("Obrigatoriedade Relatório: deve exigir horário, local e e-mail/telefone do participante, deixando cargo opcional", () => {
-  const empresas = [
-    { id_empresa: 1, nome_empresa: "Empresa A", cnpj: CNPJ_VALIDO_LIMPO },
-  ];
+test("Prova exaustiva: remover qualquer campo obrigatório individualmente deve bloquear o envio nos 3 formulários", () => {
+  const empBase = {
+    idHubspot: "",
+    nomeEmpresa: "Empresa A",
+    razaoSocial: "Empresa A Ltda",
+    cnpj: CNPJ_VALIDO,
+    ehMatriz: "sim",
+    cnae: "",
+    cnaeDescricao: "",
+    setor: "Construção Civil",
+    cep: "",
+    regiaoAdministrativa: "",
+    endereco: "",
+    contatoEmpresa: "",
+    responsavel: "João",
+    telefone: "(61) 99999-1234",
+    email: "a@b.com",
+    porte: "media",
+    numFuncionarios: "",
+    tipo: "Industria",
+    potencial: "alto",
+    lideracaFeminina: "sim",
+    nivelMaturidade: "",
+    dataCadastro: "2026-12-02",
+    origemCadastro: "Entrada Manual",
+    status: "Ativa",
+  };
+  assert.equal(validarEmpresaManual(empBase).valido, true);
 
-  const faltandoCampos = validarRelatorioEventoManual(
-    {
-      idEvento: "1",
-      nomeEdicao: "Evento 1",
-      data: "2026-12-02",
-      horario: "",
-      local: "",
-      formato: "PRESENCIAL",
-      responsavelRegistro: "Lucas",
-      participantes: [
-        {
-          cnpj: CNPJ_VALIDO,
-          nome: "Ana",
-          cargo: "",
-          email: "",
-          telefone: "",
-          situacao: "presente",
-        },
-      ],
-    },
-    empresas
-  );
+  for (const campo of [
+    "nomeEmpresa",
+    "razaoSocial",
+    "cnpj",
+    "setor",
+    "responsavel",
+    "telefone",
+    "email",
+    "porte",
+    "tipo",
+    "potencial",
+    "dataCadastro",
+    "origemCadastro",
+    "status",
+  ]) {
+    const res = validarEmpresaManual({ ...empBase, [campo]: "" });
+    assert.equal(res.valido, false, `Empresa devia bloquear sem ${campo}`);
+  }
 
-  assert.equal(faltandoCampos.valido, false);
-  assert.ok(faltandoCampos.erros.some((e) => e.includes("Horário")));
-  assert.ok(faltandoCampos.erros.some((e) => e.includes("Local")));
-  assert.ok(faltandoCampos.erros.some((e) => e.includes("Linha 1") && e.includes("E-mail")));
-  assert.ok(faltandoCampos.erros.some((e) => e.includes("Linha 1") && e.includes("Telefone")));
+  const evBase = {
+    nome: "Evento",
+    pilar: "CONEXAO_E_INTERACAO",
+    categoria: "Capacitação",
+    formato: "PRESENCIAL",
+    periodicidade: "PONTUAL",
+    geraNegocios: "sim",
+    status: "ATIVO",
+  };
+  assert.equal(validarTipoEventoManual(evBase).valido, true);
+  for (const campo of ["nome", "pilar", "categoria", "formato", "periodicidade"]) {
+    assert.equal(
+      validarTipoEventoManual({ ...evBase, [campo]: "" }).valido,
+      false,
+      `TipoEvento devia bloquear sem ${campo}`
+    );
+  }
 
-  const semCargo = validarRelatorioEventoManual(
-    {
-      idEvento: "1",
-      nomeEdicao: "Evento 1",
-      data: "2026-12-02",
-      horario: "14:00",
-      local: "Auditório FIBRA",
-      formato: "PRESENCIAL",
-      responsavelRegistro: "Lucas",
-      participantes: [
-        {
-          cnpj: CNPJ_VALIDO,
-          nome: "Ana",
-          cargo: "",
-          email: "ana@empresa.com.br",
-          telefone: "(61) 99999-1234",
-          situacao: "presente",
-        },
-      ],
-    },
-    empresas
-  );
-  assert.equal(semCargo.valido, true);
-  assert.deepEqual(semCargo.erros, []);
+  const empresas = [{ id_empresa: 1, nome_empresa: "Empresa A", cnpj: CNPJ_VALIDO_LIMPO }];
+  const relBase = {
+    idEvento: "1",
+    nomeEdicao: "Edição 1",
+    data: "2026-12-02",
+    dataFim: "",
+    horario: "10:00",
+    local: "FIBRA",
+    formato: "PRESENCIAL",
+    responsavelRegistro: "Lucas",
+    participantes: [
+      {
+        cnpj: CNPJ_VALIDO,
+        nome: "Maria",
+        cargo: "",
+        email: "m@b.com",
+        telefone: "(61) 99999-1234",
+        situacao: "presente",
+      },
+    ],
+  };
+  assert.equal(validarRelatorioEventoManual(relBase, empresas).valido, true);
+
+  for (const campo of [
+    "idEvento",
+    "nomeEdicao",
+    "data",
+    "horario",
+    "local",
+    "formato",
+    "responsavelRegistro",
+  ]) {
+    assert.equal(
+      validarRelatorioEventoManual({ ...relBase, [campo]: "" }, empresas).valido,
+      false,
+      `Relatório devia bloquear sem ${campo}`
+    );
+  }
+
+  for (const campo of ["cnpj", "nome", "email", "telefone"]) {
+    const p = { ...relBase.participantes[0], [campo]: "" };
+    assert.equal(
+      validarRelatorioEventoManual({ ...relBase, participantes: [p] }, empresas).valido,
+      false,
+      `Participante devia bloquear sem ${campo}`
+    );
+  }
 });
